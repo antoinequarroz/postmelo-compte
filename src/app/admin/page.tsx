@@ -7,10 +7,12 @@ import { ProductIcon } from "@/components/product-icon";
 import { PageHeader } from "@/components/ui";
 import { ACTIVITY_LABEL, ago, day, daysUntil, LICENSE_STATUS_LABEL, LICENSE_TONE, money, PRODUCT_STATUS_LABEL, STAGE_LABEL } from "@/lib/crm-labels";
 import { companyOptions, dashboard, listProducts } from "@/server/crm";
+import { requireAdmin } from "@/server/http";
 
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
+  await requireAdmin();
   const d = dashboard();
   const products = listProducts().map((p) => ({ id: p.id, name: p.name }));
   const companies = companyOptions();
