@@ -5,8 +5,9 @@ import { PageHeader } from "@/components/ui";
 import { isLocale } from "@/lib/i18n";
 import { listPosts, type PostKind } from "./content";
 import { listProducts } from "./crm";
+import { requireAdmin } from "./http";
 
-/** The admin pages of the blog and the changelog are the same, one kind each. */
+/** The admin pages of the blog and the changelog are the same, one kind each. Admins only, like every admin page. */
 
 const TITLES: Record<PostKind, { title: string; subtitle: string; new: string }> = {
   blog: { title: "Blog", subtitle: "Les articles de postmelo.ch, en français, en anglais et en allemand.", new: "Nouvel article" },
@@ -15,7 +16,8 @@ const TITLES: Record<PostKind, { title: string; subtitle: string; new: string }>
 
 const productOptions = () => listProducts().map((p) => ({ id: p.id, name: p.name, color: p.color }));
 
-export function PostListPage({ kind }: { kind: PostKind }) {
+export async function PostListPage({ kind }: { kind: PostKind }) {
+  await requireAdmin();
   const posts = listPosts({ kind });
   const published = posts.filter((p) => p.status === "publie").length;
   return (
@@ -27,6 +29,7 @@ export function PostListPage({ kind }: { kind: PostKind }) {
 }
 
 export async function PostEditPage({ kind, params, searchParams }: { kind: PostKind; params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  await requireAdmin();
   const { id } = await params;
   const lang = (await searchParams).langue;
   if (id === "nouveau") {

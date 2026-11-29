@@ -5,10 +5,12 @@ import { baseUrl } from "@/server/auth";
 import { stripeMode, webhookReady } from "@/server/billing";
 import { listProductTexts } from "@/server/content";
 import { crmDb, dashboard, listPlans, listProducts } from "@/server/crm";
+import { requireAdmin } from "@/server/http";
 
 export const dynamic = "force-dynamic";
 
 export default async function ProductsPage() {
+  await requireAdmin();
   const stats = dashboard().byProduct;
   const plans = listPlans();
   // Companies per formula, whatever the number of apps it covers.

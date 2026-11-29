@@ -7,6 +7,7 @@ import { Browser, freshEnv, ISSUER_ORIGIN } from "./helpers";
 /**
  * The protections every route must keep. A new API route makes this file fail until it is listed
  * below as an admin route (then it is tested like the others) or as a public one, with a reason.
+ * A new admin page is found by itself, and fails until it checks the admin on its own.
  */
 
 freshEnv();
@@ -18,7 +19,25 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({ get: (name: string) => (current.get("cookie") ?? "").split("; ").map((c) => c.split("=")).find(([k]) => k === name)?.[1] }),
 }));
 
+// A page sends people away with redirect() and notFound(): here, they say where to.
+class Redirect extends Error {
+  constructor(public to: string) {
+    super(`redirect ${to}`);
+  }
+}
+class NotFound extends Error {}
+vi.mock("next/navigation", async (original) => ({
+  ...(await original<typeof import("next/navigation")>()),
+  redirect: (to: string) => {
+    throw new Redirect(to);
+  },
+  notFound: () => {
+    throw new NotFound();
+  },
+}));
+
 const API = path.join(__dirname, "../src/app/api");
+const ADMIN_PAGES = path.join(__dirname, "../src/app/admin");
 const PASSWORD = "un-bon-mot-de-passe";
 const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
 const EVIL = "https://pirate.example";
@@ -200,6 +219,92 @@ describe.each(ADMIN_ROUTES)("admin route /api/%s", (route) => {
 
   test("lets the trusted admin through from this site (the refusals above are not for everyone)", async () => {
     for (const m of await methodsOf(route)) expect((await call(route, m, { cookie: admin })).status, `${m} /api/${route}`).not.toBe(403);
+  });
+});
+
+/** Every page of the admin, as Next.js finds them: "page", "clients/page", "clients/[id]/page"… */
+function adminPages(dir = ADMIN_PAGES, prefix = ""): string[] {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+    const rel = prefix ? `${prefix}/${e.name}` : e.name;
+    if (e.isDirectory()) return adminPages(path.join(dir, e.name), rel);
+    return e.name === "page.tsx" ? [rel.replace(/\.tsx$/, "")] : [];
+  });
+}
+
+/**
+ * Calls a page the way Next.js does when a navigation asks for that page alone, without the
+ * layout above it. Anyone can send that request by hand, signed in or not: a check made in the
+ * layout only protects nothing. Returns where the page sent the person, or "ouverte".
+ */
+async function openPage(page: string, cookie?: string) {
+  const mod = (await import(`@/app/admin/${page}`)) as { default: (props: unknown) => Promise<unknown> };
+  current = new Headers({ "x-pathname": `/admin/${page.replace(/\/?page$/, "")}` });
+  if (cookie) current.set("cookie", cookie);
+  try {
+    await mod.default({ params: Promise.resolve({ id: "inconnu" }), searchParams: Promise.resolve({}) });
+    return "ouverte";
+  } catch (e) {
+    if (e instanceof Redirect) return e.to;
+    // Past the gate, then nothing with that id: only an admin gets that far.
+    if (e instanceof NotFound) return "ouverte";
+    throw e;
+  }
+}
+
+describe("the admin pages", () => {
+  test("are all found", () => {
+    expect(adminPages()).toEqual(expect.arrayContaining(["page", "clients/page", "clients/[id]/page", "journal/page", "blog/[id]/page"]));
+  });
+
+  describe.each(adminPages())("/admin page %s, asked for without its layout", (page) => {
+    test("sends a visitor who is not signed in to the sign-in page", async () => {
+      expect(await openPage(page)).toBe("/connexion");
+    });
+
+    test("sends a signed-in member back to the account", async () => {
+      expect(await openPage(page, member)).toBe("/compte");
+    });
+
+    test("sends an admin without a second factor to protect the account first", async () => {
+      expect(await openPage(page, noSecondFactor)).toBe("/compte?securite=admin");
+    });
+
+    test("sends an admin whose sign-in is more than 12 hours old to sign in again", async () => {
+      expect(await openPage(page, stale)).toBe("/compte?securite=reconnexion");
+    });
+
+    test("opens for a trusted admin (the refusals above are not for everyone)", async () => {
+      expect(await openPage(page, admin)).toBe("ouverte");
+    });
+  });
+
+  test("the layout refuses the same people", async () => {
+    const { default: AdminLayout } = await import("@/app/admin/layout");
+    const open = async (cookie?: string) => {
+      current = new Headers(cookie ? { cookie } : {});
+      return AdminLayout({ children: null }).then(
+        () => "ouverte",
+        (e) => (e instanceof Redirect ? e.to : Promise.reject(e)),
+      );
+    };
+    expect(await open()).toBe("/connexion");
+    expect(await open(member)).toBe("/compte");
+    expect(await open(noSecondFactor)).toBe("/compte?securite=admin");
+    expect(await open(stale)).toBe("/compte?securite=reconnexion");
+    expect(await open(admin)).toBe("ouverte");
+  });
+
+  test("a refusal is written in the journal, with the page and the reason", async () => {
+    const { listAudit } = await import("@/server/audit");
+    const before = listAudit({ action: "admin.refus" }).length;
+    await openPage("journal/page", member);
+    await openPage("clients/page", stale);
+    await openPage("journal/page");
+    const rows = listAudit({ action: "admin.refus" });
+    // Nothing for the visitor who is not signed in: there is nobody to name.
+    expect(rows.length).toBe(before + 2);
+    expect(rows[1]).toMatchObject({ ok: false, actorEmail: "bob@exemple.ch", target: "/admin/journal", detail: { role: "user", twoFactor: false } });
+    expect(rows[0]).toMatchObject({ ok: false, actorEmail: "eve@exemple.ch", target: "/admin/clients", detail: { session: "plus de 12 h" } });
   });
 });
 

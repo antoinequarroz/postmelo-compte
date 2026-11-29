@@ -5,10 +5,12 @@ import { Badge, Empty } from "@/components/crm/kit";
 import { Avatar, PageHeader } from "@/components/ui";
 import { ago, KIND_LABEL, KIND_TONE, money } from "@/lib/crm-labels";
 import { listCompanies } from "@/server/crm";
+import { requireAdmin } from "@/server/http";
 
 export const dynamic = "force-dynamic";
 
 export default async function CompaniesPage({ searchParams }: { searchParams: Promise<{ q?: string; statut?: string }> }) {
+  await requireAdmin();
   const { q = "", statut = "" } = await searchParams;
   const companies = listCompanies({ q, kind: statut });
   return (
