@@ -5,7 +5,7 @@ const nextConfig: NextConfig = {
   output: "standalone",
   // No "X-Powered-By: Next.js": nothing tells a visitor which framework to probe.
   poweredByHeader: false,
-  serverExternalPackages: ["better-sqlite3"],
+  serverExternalPackages: ["better-sqlite3", "@sentry/node"],
   // The landing page is also served on postmelo.ch, next to another Next.js app (Postmelo Studio):
   // a prefix of our own keeps our /_next files from colliding with its files there.
   assetPrefix: "/_compte",
