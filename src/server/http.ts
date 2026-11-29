@@ -1,5 +1,7 @@
 import "server-only";
+import { cache } from "react";
 import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { NextResponse } from "next/server";
 import { baseUrl, getAuth } from "./auth";
 import { audit } from "./audit";
@@ -43,10 +45,39 @@ export async function adminSession() {
   if (!session) return null;
   if (isTrustedAdmin(session.user) && adminSessionFresh(session)) return session;
   // A signed-in person knocking at the admin: worth a line in the journal.
-  const h = await headers();
-  audit({ action: "admin.refus", ok: false, actorId: session.user.id, actorEmail: session.user.email, target: h.get("x-pathname"), detail: { role: session.user.role ?? "user", twoFactor: session.user.twoFactorEnabled === true, ...(isTrustedAdmin(session.user) ? { session: "plus de 12 h" } : {}) }, headers: h });
+  await refused(session);
   return null;
 }
+
+type Session = NonNullable<Awaited<ReturnType<typeof currentSession>>>;
+
+/** One line in the journal for a signed-in person the admin refused, with the reason. */
+async function refused(session: Session) {
+  const h = await headers();
+  const detail = isTrustedAdmin(session.user) ? { session: "plus de 12 h" } : { role: session.user.role ?? "user", twoFactor: session.user.twoFactorEnabled === true };
+  audit({ action: "admin.refus", ok: false, actorId: session.user.id, actorEmail: session.user.email, target: h.get("x-pathname"), detail, headers: h });
+}
+
+/**
+ * The gate of the admin pages (src/app/admin): the admin's session, or the way out.
+ *
+ * Every page calls it itself, before it reads anything. The layout alone protects nothing:
+ * Next.js renders a page without its layout when a navigation only asks for the part that
+ * changes, and anyone can send that request by hand, signed in or not. test/security.test.ts
+ * calls every page that way, and fails for a page that forgets the gate.
+ *
+ * Answers once per request (the layout and the page both ask): a refusal is written once.
+ */
+export const requireAdmin = cache(async (): Promise<Session> => {
+  const session = await currentSession();
+  if (!session) redirect("/connexion");
+  const trusted = isTrustedAdmin(session.user);
+  if (trusted && adminSessionFresh(session)) return session;
+  await refused(session);
+  // An admin whose session is too old signs in again. An admin without a second factor first
+  // protects the account, then comes back. A member goes back to the account.
+  redirect(trusted ? "/compte?securite=reconnexion" : session.user.role === "admin" ? "/compte?securite=admin" : "/compte");
+});
 
 /**
  * For the sensitive actions (export, deletion, tool access): null when this session proved its

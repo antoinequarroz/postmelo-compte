@@ -4,10 +4,12 @@ import { Stat } from "@/components/crm/stat";
 import { PageHeader } from "@/components/ui";
 import { money } from "@/lib/crm-labels";
 import { companyOptions, listLicenses, listProducts } from "@/server/crm";
+import { requireAdmin } from "@/server/http";
 
 export const dynamic = "force-dynamic";
 
 export default async function LicensesPage({ searchParams }: { searchParams: Promise<{ produit?: string; statut?: string }> }) {
+  await requireAdmin();
   const { produit = "", statut = "" } = await searchParams;
   const licenses = listLicenses({ product: produit, status: statut });
   const products = listProducts().map((p) => ({ id: p.id, name: p.name, color: p.color }));

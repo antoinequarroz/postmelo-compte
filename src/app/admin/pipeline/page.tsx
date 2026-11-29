@@ -2,10 +2,12 @@ import { Pipeline } from "@/components/crm/pipeline";
 import { PageHeader } from "@/components/ui";
 import { money } from "@/lib/crm-labels";
 import { companyOptions, dashboard, listDeals, listProducts } from "@/server/crm";
+import { requireAdmin } from "@/server/http";
 
 export const dynamic = "force-dynamic";
 
 export default async function PipelinePage() {
+  await requireAdmin();
   const deals = listDeals();
   const d = dashboard();
   return (

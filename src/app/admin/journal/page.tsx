@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/ui";
 import { AUDIT_FAMILIES, AUDIT_LABEL, AUDIT_SENSITIVE } from "@/lib/audit-labels";
 import { cn } from "@/lib/utils";
 import { listAudit, RETENTION_DAYS, verifyAudit } from "@/server/audit";
+import { requireAdmin } from "@/server/http";
 
 export const dynamic = "force-dynamic";
 
@@ -38,6 +39,7 @@ const describe = (detail: Record<string, unknown> | null) =>
     : "";
 
 export default async function JournalPage({ searchParams }: { searchParams: Promise<{ type?: string; qui?: string; echecs?: string }> }) {
+  await requireAdmin();
   const { type = "", qui = "", echecs = "" } = await searchParams;
   const rows = listAudit({ action: type || undefined, actor: qui.trim() || undefined, failures: echecs === "1", limit: 300 });
   const chain = verifyAudit();
