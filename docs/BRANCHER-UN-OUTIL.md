@@ -87,6 +87,14 @@ Pour une action sensible, `startSignIn({ maxAge: 300 })` oblige à s'être recon
 
 `signOutUrl(person.idToken)` donne l'adresse qui ferme aussi la session du compte. Sans elle, « se déconnecter » ne quitte que l'outil.
 
+## Jetons de renouvellement
+
+Un outil qui demande `offline_access` reçoit un jeton de renouvellement. Il ne vit pas plus longtemps que la
+session du compte d'où il vient : il cesse de marcher quand la personne se déconnecte (de l'outil « partout »
+ou du compte), quand cet appareil est déconnecté depuis la page du compte, et pour tous les appareils après un
+nouveau mot de passe ou une action de l'admin sur le compte (mot de passe provisoire, appareils déconnectés,
+rôle changé, compte bloqué ou supprimé). L'outil renvoie alors la personne vers la page de connexion.
+
 ## Apps Mac et iOS
 
 Même parcours, dans une fenêtre du navigateur du système (`ASWebAuthenticationSession`), avec une bibliothèque

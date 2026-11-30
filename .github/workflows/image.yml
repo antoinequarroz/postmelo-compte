@@ -3,6 +3,10 @@ name: Image
 # L'image Docker du service est construite ici, jamais sur le VPS : compiler Next.js y prend toute la
 # mémoire et peut faire tomber les autres sites (le 29.11.2026). Le VPS ne fait que la télécharger
 # (deploy/deploy.sh). Chaque image porte le commit dont elle vient.
+#
+# L'image est d'abord construite et gardée sur la machine de GitHub, puis essayée (démarrage, puis tous
+# les parcours de connexion dans un vrai navigateur). Elle n'est publiée sur ghcr.io qu'ensuite, et
+# seulement depuis main : une image qui échoue aux essais n'est jamais téléchargeable par le VPS.
 on:
   push:
     branches: [main]
@@ -13,9 +17,11 @@ on:
 permissions:
   contents: read
 
+# Les PR ne font jamais attendre (ni annuler) une image de main ; une PR poussée à nouveau annule son
+# essai précédent.
 concurrency:
-  group: image
-  cancel-in-progress: false
+  group: image-${{ github.event_name == 'pull_request' && github.ref || 'main' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   image:
@@ -43,9 +49,9 @@ jobs:
         with:
           context: .
           platforms: linux/amd64
-          push: ${{ github.event_name != 'pull_request' }}
-          # Sur une PR, l'image reste sur la machine de GitHub pour l'essai ci-dessous.
-          load: ${{ github.event_name == 'pull_request' }}
+          # Gardée sur la machine de GitHub : publiée plus bas, une fois les essais passés.
+          push: false
+          load: true
           provenance: false
           tags: |
             ghcr.io/${{ github.repository }}:${{ github.sha }}
@@ -67,9 +73,56 @@ jobs:
           for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:3000/connexion && break; sleep 2; done
           curl -fsS -o /dev/null -w '%{http_code}\n' http://localhost:3000/connexion
           docker logs compte-ci | tail -20
+      # Les parcours de connexion, dans un vrai navigateur, contre cette image même : premier compte et
+      # double authentification, invitation, clé d'accès, ouverture d'un outil (OpenID Connect), sorties.
+      # Une base vide, et deux outils d'essai : Lamio (e2e/outil.mjs) et Cairn (exemples/outil-demo.ts,
+      # sur clients/compte.ts que copient les outils). Mêmes variables que compteEnv dans playwright.config.ts.
+      - name: Conteneur des tests de bout en bout
+        env:
+          IMAGE: ghcr.io/${{ github.repository }}:${{ github.sha }}
+        run: |
+          docker run -d --name compte-e2e --read-only --tmpfs /tmp --tmpfs /app/.next/cache:uid=1001,gid=1001 -v compte-e2e-data:/data \
+            -e COMPTE_URL=http://localhost:3100 -e AUTH_SECRET=e2e-secret-e2e-secret-e2e-secret-e2e-secret \
+            -e LAMIO_URL=http://localhost:3200 -e LAMIO_CLIENT_SECRET=secret-de-test-e2e-secret-de-test-e2e \
+            -e CAIRN_URL=http://localhost:3300 -e CAIRN_CLIENT_SECRET=secret-de-demo-e2e-secret-de-demo-e2e \
+            -p 3100:3000 "$IMAGE"
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:3100/api/demarrage && break; sleep 2; done
+          curl -fsS -o /dev/null http://localhost:3100/api/demarrage || { docker logs compte-e2e | tail -50; exit 1; }
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Tests de bout en bout
+        env:
+          E2E_COMPTE_URL: http://localhost:3100
+        run: pnpm e2e
+      - name: Journal du conteneur
+        if: failure()
+        run: docker logs compte-e2e | tail -100
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: rapport-e2e
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+      # Tous les essais sont passés : l'image essayée elle-même (pas une reconstruction) est publiée.
+      - id: publish
+        name: Publier l'image
+        if: github.event_name != 'pull_request'
+        env:
+          REPO: ghcr.io/${{ github.repository }}
+        run: |
+          docker push "$REPO:${{ github.sha }}"
+          docker push "$REPO:main"
+          echo "digest=$(docker inspect --format '{{range .RepoDigests}}{{println .}}{{end}}' "$REPO:${{ github.sha }}" | grep "^$REPO@" | head -n 1 | cut -d@ -f2)" >> "$GITHUB_OUTPUT"
       - uses: actions/attest-build-provenance@v4
         if: github.event_name != 'pull_request'
         with:
           subject-name: ghcr.io/${{ github.repository }}
-          subject-digest: ${{ steps.build.outputs.digest }}
+          subject-digest: ${{ steps.publish.outputs.digest }}
           push-to-registry: true

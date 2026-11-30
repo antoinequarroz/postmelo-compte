@@ -144,7 +144,8 @@ describe("Who may open which tool", () => {
 
     // Access withdrawn: the refresh token stops giving identities.
     setToolAccess("cairn", ids.bob, false);
-    await expect(oidc.refreshTokenGrant(config, tokens.refresh_token!)).rejects.toThrow();
+    // An OAuth error the tool's library understands, with the 403 clients/compte.ts turns into "not open to your account".
+    await expect(oidc.refreshTokenGrant(config, tokens.refresh_token!)).rejects.toMatchObject({ status: 403, error: "invalid_grant" });
   });
 });
 
@@ -171,5 +172,62 @@ describe("Closed doors", () => {
     const { browser } = await signIn("bob@exemple.ch");
     const res = await browser.post("/api/auth/oauth2/create-client", { redirect_uris: ["https://ailleurs.exemple/cb"] });
     expect(res.ok).toBe(false);
+  });
+});
+
+describe("A tool's tokens do not outlive the account session", () => {
+  /** Léa signs in to the tool (she may open it): her browser, and the tool's tokens. */
+  async function toolSession() {
+    const { setToolAccess } = await import("@/server/db");
+    setToolAccess("cairn", ids.lea, true);
+    const { browser, body, verifier, state, nonce } = await signIn("lea@exemple.ch");
+    const tokens = await oidc.authorizationCodeGrant(config, new URL(body.url!), { pkceCodeVerifier: verifier, expectedState: state, expectedNonce: nonce });
+    expect(tokens.refresh_token).toBeTruthy();
+    return { browser, tokens };
+  }
+
+  test("signing out ends the tokens of that session, and only of that one", async () => {
+    const here = await toolSession();
+    const elsewhere = await toolSession();
+    const res = await here.browser.post("/api/auth/sign-out", {});
+    expect(res.ok).toBe(true);
+    await expect(oidc.refreshTokenGrant(config, here.tokens.refresh_token!)).rejects.toThrow();
+    // The other device, still signed in: its tool goes on.
+    const renewed = await oidc.refreshTokenGrant(config, elsewhere.tokens.refresh_token!);
+    expect(renewed.claims()?.sub).toBe(ids.lea);
+    await elsewhere.browser.post("/api/auth/sign-out", {});
+  });
+
+  test("« sign out the other devices » ends their tools' tokens, not this device's", async () => {
+    const here = await toolSession();
+    const other = await toolSession();
+    const res = await here.browser.post("/api/auth/revoke-other-sessions", {});
+    expect(res.ok).toBe(true);
+    await expect(oidc.refreshTokenGrant(config, other.tokens.refresh_token!)).rejects.toThrow();
+    const renewed = await oidc.refreshTokenGrant(config, here.tokens.refresh_token!);
+    expect(renewed.claims()?.sub).toBe(ids.lea);
+  });
+
+  test("a new password ends every tool token of the account", async () => {
+    const here = await toolSession();
+    const other = await toolSession();
+    const next = "un-autre-bon-mot-de-passe";
+    const res = await here.browser.post("/api/auth/change-password", { currentPassword: PASSWORD, newPassword: next, revokeOtherSessions: true });
+    expect(res.ok).toBe(true);
+    await expect(oidc.refreshTokenGrant(config, other.tokens.refresh_token!)).rejects.toThrow();
+    await expect(oidc.refreshTokenGrant(config, here.tokens.refresh_token!)).rejects.toThrow();
+    // Back to the usual password for the other tests.
+    const back = await here.browser.post("/api/auth/change-password", { currentPassword: next, newPassword: PASSWORD });
+    expect(back.ok).toBe(true);
+  });
+
+  test("an admin action on the account ends them all; tokens without a person are left alone", async () => {
+    const { dropToolTokens, dropOrphanToolTokens } = await import("@/server/tool-tokens");
+    const one = await toolSession();
+    const two = await toolSession();
+    expect(dropOrphanToolTokens()).toBe(0);
+    expect(dropToolTokens(ids.lea, "all")).toBeGreaterThan(0);
+    await expect(oidc.refreshTokenGrant(config, one.tokens.refresh_token!)).rejects.toThrow();
+    await expect(oidc.refreshTokenGrant(config, two.tokens.refresh_token!)).rejects.toThrow();
   });
 });

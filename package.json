@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "import:lamio": "node scripts/import-lamio.mjs"
+    "import:lamio": "node scripts/import-lamio.mjs",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@better-auth/oauth-provider": "1.7.27",
@@ -27,6 +28,7 @@
     "stripe": "^23.1.0"
   },
   "devDependencies": {
+    "@playwright/test": "1.65.1",
     "@tailwindcss/postcss": "4.3.5",
     "@types/better-sqlite3": "^9.6.0",
     "@types/node": "^26",
