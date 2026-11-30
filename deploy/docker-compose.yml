@@ -9,6 +9,11 @@ name: compte
 
 services:
   app:
+    # L'image construite par GitHub (.github/workflows/image.yml), jamais sur le VPS : la compiler ici
+    # prend toute la mémoire du serveur. COMPTE_IMAGE (deploy/.env) choisit la version, par son commit ;
+    # deploy/deploy.sh la change. `build` ne sert qu'en dernier recours (docker compose build).
+    image: ${COMPTE_IMAGE:-ghcr.io/antoinequarroz/postmelo-compte:main}
+    pull_policy: missing
     build: ..
     container_name: compte
     restart: unless-stopped
