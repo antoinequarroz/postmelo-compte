@@ -17,6 +17,7 @@ import { clearLoginFailures, LOCKED_MESSAGE, reserveTry, settleTry } from "./lim
 import { authSecret } from "./secret";
 import { adminSessionFresh, REAUTH_MESSAGE, REAUTH_REQUIRED, recentlyConfirmed } from "./stepup";
 import { tool, tools } from "./tools";
+import { dropOrphanToolTokens, dropToolTokens, ENDS_TOOL_TOKENS } from "./tool-tokens";
 
 /** The public address of this service: the "issuer" every tool trusts. */
 export const baseUrl = () => (process.env.COMPTE_URL ?? "http://localhost:3000").trim().replace(/\/+$/, "");
@@ -145,6 +146,20 @@ async function liftLocks(ctx: HookCtx) {
   if (row) clearLoginFailures(row.email);
 }
 
+/**
+ * After a sign-out, a revoked session, a new password or an admin action: the tools lose the
+ * tokens that should not outlive it (see tool-tokens.ts). A redirect is a success too.
+ */
+function endToolTokens(ctx: HookCtx) {
+  const returned = ctx.context.returned;
+  if (returned instanceof APIError && Number(returned.statusCode) >= 400) return;
+  if (ENDS_TOOL_TOKENS[ctx.path] === "all") {
+    const target = ctx.path.startsWith("/admin/") ? (ctx.body as { userId?: unknown } | undefined)?.userId : ctx.context.session?.user.id;
+    if (typeof target === "string") dropToolTokens(target, "all");
+  }
+  dropOrphanToolTokens();
+}
+
 const LIFTS_LOCKS = new Set(["/passkey/verify-authentication", "/admin/set-user-password", "/admin/unban-user"]);
 
 /** The role the tools know: "admin" or "member", as in Lamio. */
@@ -249,12 +264,16 @@ function build() {
         storeClientSecret: { hash: sha256 },
         // http is accepted for a tool on this machine only (development).
         allowInsecureRedirectUri: isLocal,
+        // The tools call these routes from their server, and they all share the address of the VPS: the
+        // limits per address of the provider (20 tokens a minute) would be shared by every person of every
+        // tool. These calls carry the tool's secret (32 characters or more) or a token: nothing to guess.
+        rateLimit: { token: { window: 60, max: 600 }, userinfo: { window: 60, max: 600 } },
         advertisedMetadata: {
           claims_supported: ["sub", "iss", "aud", "exp", "iat", "sid", "scope", "azp", "auth_time", "name", "email", "email_verified", "role", "two_factor"],
         },
         customIdTokenClaims: ({ user, metadata }) => {
           const asked = typeof metadata?.tool === "string" ? metadata.tool : null;
-          if (asked && !mayOpenTool(asked, user as { id: string; role?: string })) throw new APIError("FORBIDDEN", { message: "Cet outil n'est pas ouvert à ce compte." });
+          if (asked && !mayOpenTool(asked, user as { id: string; role?: string })) throw new APIError("FORBIDDEN", { error: "invalid_grant", error_description: "Cet outil n'est pas ouvert à ce compte.", message: "Cet outil n'est pas ouvert à ce compte." });
           return {
             name: user.name,
             email: user.email,
@@ -274,6 +293,7 @@ function build() {
             { matcher: (ctx) => ctx.path === "/sign-in/email", handler: createAuthMiddleware(async (ctx) => settlePasswordTry(ctx)) },
             { matcher: (ctx) => !!ctx.path && LIFTS_LOCKS.has(ctx.path), handler: createAuthMiddleware(async (ctx) => liftLocks(ctx)) },
             { matcher: (ctx) => !!ctx.path && ctx.path in AUTH_EVENTS, handler: createAuthMiddleware(async (ctx) => auditAuthEvent(ctx)) },
+            { matcher: (ctx) => !!ctx.path && ctx.path in ENDS_TOOL_TOKENS, handler: createAuthMiddleware(async (ctx) => endToolTokens(ctx)) },
           ],
         },
       },

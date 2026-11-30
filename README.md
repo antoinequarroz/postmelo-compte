@@ -85,6 +85,17 @@ pnpm lint && pnpm test && pnpm build
 Les tests rejouent le parcours complet d'un outil avec `openid-client`, la bibliothèque cliente de référence :
 connexion, échange du code, vérification du jeton, profil, renouvellement, refus d'accès, comptes repris de Lamio.
 
+Les tests de bout en bout passent par un vrai navigateur (Playwright), contre la version de production, avec
+une base vide et deux outils d'essai : premier compte et double authentification, codes de secours, appareil de
+confiance, invitation, clé d'accès, ouverture d'un outil (OpenID Connect, refus, renouvellement des jetons),
+déconnexions, nouveau mot de passe, compte supprimé.
+
+```bash
+pnpm build && pnpm exec playwright install chromium && pnpm e2e
+```
+
+Sur GitHub, ils tournent contre l'image Docker elle-même avant qu'elle soit publiée (`.github/workflows/image.yml`).
+
 ## Mettre en ligne
 
 Voir [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md).
