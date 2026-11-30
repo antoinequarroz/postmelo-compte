@@ -30,7 +30,7 @@ Garde une copie de `AUTH_SECRET` dans Cairn : sans lui, les doubles authentifica
 
 ```bash
 cd deploy
-docker compose up -d --build
+docker compose pull && docker compose up -d --no-build   # l'image de GitHub, voir « Mettre à jour »
 docker ps --filter name=compte     # doit devenir « healthy »
 ```
 
@@ -213,11 +213,31 @@ clé privée du VPS ensuite.
 
 ## Mettre à jour
 
+L'image n'est **jamais construite sur le VPS** : compiler Next.js y prend toute la mémoire et peut faire
+tomber les autres sites (c'est arrivé le 29.11.2026). GitHub la construit à chaque fusion dans `main`
+(`.github/workflows/image.yml`, onglet Actions > Image), la teste, et la publie sur
+`ghcr.io/antoinequarroz/postmelo-compte:<commit>`. Le VPS ne fait que la télécharger :
+
 ```bash
-cd ~/compte && git pull && cd deploy && docker compose up -d --build
+cd ~/compte && git pull --ff-only && deploy/deploy.sh "$(git rev-parse HEAD)"
+```
+
+`deploy.sh` fait une sauvegarde chiffrée, télécharge l'image, démarre le service et attend qu'il soit sain.
+S'il ne le devient pas, la version d'avant revient d'elle-même. La version en service est notée dans
+`deploy/.env` (`COMPTE_IMAGE`), la précédente dans `COMPTE_IMAGE_AVANT`. Revenir en arrière à la main :
+
+```bash
+~/compte/deploy/deploy.sh --rollback
 ```
 
 Les tables manquantes sont créées au démarrage. Les sessions ouvertes restent ouvertes.
+
+L'image est publique (le code l'est aussi, et elle ne contient aucun secret : le `.env` reste sur le VPS).
+Si le paquet `postmelo-compte` est privé sur GitHub, le VPS doit d'abord s'y connecter une fois, avec un
+jeton qui ne peut que lire les paquets : `docker login ghcr.io -u antoinequarroz`.
+
+En dernier recours seulement (GitHub en panne), la construction sur place reste possible, de préférence
+quand personne n'utilise les sites : `cd ~/compte/deploy && docker compose build && docker compose up -d`.
 
 ## Dépanner
 
