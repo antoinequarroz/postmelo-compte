@@ -1,12 +1,16 @@
 import {
+  Activity,
   AtSign,
   BellRing,
+  Bug,
+  ChartLine,
   CalendarClock,
   CalendarDays,
   CalendarRange,
   Camera,
   Clapperboard,
   Cloud,
+  CreditCard,
   FileDown,
   Film,
   GitBranch,
@@ -31,6 +35,7 @@ import {
   ScanFace,
   Search,
   Send,
+  ShieldCheck,
   Smartphone,
   Sparkles,
   Users,
@@ -69,6 +74,7 @@ const ICONS: Record<string, LucideIcon[]> = {
   metricove: [Wand2, Layers, AtSign, Send, Film, CalendarDays],
   nino: [MonitorPlay, Wand2, Users, Radio, FileDown, Camera],
   maya: [Layers, MonitorPlay, Clapperboard, Radio, Plug, Laptop],
+  orbi: [Bug, Activity, ChartLine, CreditCard, BellRing, ShieldCheck],
 };
 
 const PLATFORMS: Record<string, string> = {
@@ -79,6 +85,7 @@ const PLATFORMS: Record<string, string> = {
   metricove: "Web",
   nino: "Windows, macOS, iPadOS",
   maya: "Windows, macOS",
+  orbi: "Web, iOS, macOS",
 };
 
 const PAGES: Record<Locale, Record<string, PageText>> = {
@@ -290,6 +297,36 @@ const PAGES: Record<Locale, Record<string, PageText>> = {
         { q: "Quand sort Maya Studio ?", a: "Maya arrive bientôt. Laisse ton adresse dans le formulaire pour être prévenu du lancement." },
         { q: "Sur quels systèmes ?", a: "En app desktop pour Windows et macOS." },
         { q: "Quels protocoles de diffusion ?", a: "RTMP et SRT, avec l'enregistrement en MP4." },
+      ],
+    },
+
+    orbi: {
+      title: "Statistiques et monitoring des erreurs",
+      headline: ["Tout ce qui compte,", "sur un seul écran."],
+      intro: "Orbi réunit les erreurs de tes apps, la disponibilité de tes sites, les visites, les réseaux sociaux et les revenus, sur ordinateur et sur mobile. Il répond en un coup d'œil à trois questions : est-ce que tout marche, est-ce que ça grandit, combien ça rapporte.",
+      features: [
+        { title: "Erreurs regroupées par cause", text: "Avec la trace, le navigateur, la version et le nombre de personnes touchées. Compatible avec les SDK Sentry : seul le DSN change." },
+        { title: "Disponibilité chaque minute", text: "Orbi vérifie que tes sites répondent, en combien de temps, et prévient avant qu'un certificat ou un domaine expire." },
+        { title: "Visites sans cookie, en direct", text: "Visiteurs, pages, sources, pays et appareils, sans cookie et sans stocker d'adresse IP." },
+        { title: "Revenus et réseaux sociaux", text: "Abonnements, résiliations et paiements échoués repris de Stripe, abonnés et portée repris de Metricove." },
+        { title: "Alertes sur ton téléphone", text: "Notification push, e-mail, message dans Lamio ou ticket TickUp. Orbi s'installe sur iPhone et Mac." },
+        { title: "Données en Suisse", text: "Hébergé en Suisse, pensé pour la LPD et le RGPD." },
+      ],
+      uses: [
+        { who: "Une suite d'apps", text: "Les erreurs, les inscriptions et les revenus de chaque produit, côte à côte." },
+        { who: "Une agence web", text: "Les sites des clients surveillés, avec un rapport mensuel à leurs couleurs." },
+        { who: "Un site qui vend", text: "Les visites, les entonnoirs et les paiements, et une alerte dès qu'un chiffre décroche." },
+      ],
+      links: [
+        { id: "lamio", text: "Les alertes arrivent dans un canal Lamio, là où l'équipe parle déjà." },
+        { id: "tickup", text: "Chaque nouvelle erreur ouvre un ticket dans TickUp." },
+        { id: "metricove", text: "Les abonnés et la portée des réseaux sont repris de Metricove." },
+      ],
+      faq: [
+        { q: "Orbi remplace-t-il Sentry et Google Analytics ?", a: "Pour les erreurs et les stats de visites, oui. Tes apps gardent les SDK Sentry qu'elles utilisent déjà, seul le DSN change, et le script de stats fonctionne sans cookie." },
+        { q: "Où sont stockées les données ?", a: "En Suisse. Les stats ne posent pas de cookie et l'adresse IP n'est jamais stockée." },
+        { q: "Orbi est-il prêt ?", a: "Orbi est en bêta : erreurs, disponibilité et stats de visites fonctionnent déjà, et il s'améliore chaque semaine. Demande un accès pour l'essayer." },
+        { q: "Comment essayer Orbi ?", a: "Remplis le formulaire en bas de la page : on te répond avec un accès d'essai." },
       ],
     },
   },
@@ -504,6 +541,36 @@ const PAGES: Record<Locale, Record<string, PageText>> = {
         { q: "Which streaming protocols?", a: "RTMP and SRT, with recording in MP4." },
       ],
     },
+
+    orbi: {
+      title: "Analytics and error monitoring",
+      headline: ["Everything that matters,", "on a single screen."],
+      intro: "Orbi brings together your apps' errors, your sites' uptime, visits, social media and revenue, on desktop and on mobile. At a glance it answers three questions: is everything working, is it growing, how much is it bringing in.",
+      features: [
+        { title: "Errors grouped by cause", text: "With the stack trace, browser, version and number of people affected. Compatible with the Sentry SDKs: only the DSN changes." },
+        { title: "Uptime every minute", text: "Orbi checks that your sites respond and how fast, and warns you before a certificate or a domain expires." },
+        { title: "Cookie-free visits, live", text: "Visitors, pages, sources, countries and devices, with no cookie and no IP address stored." },
+        { title: "Revenue and social media", text: "Subscriptions, cancellations and failed payments from Stripe, followers and reach from Metricove." },
+        { title: "Alerts on your phone", text: "Push notification, email, a message in Lamio or a TickUp ticket. Orbi installs on iPhone and Mac." },
+        { title: "Data in Switzerland", text: "Hosted in Switzerland, designed for the Swiss FADP and the GDPR." },
+      ],
+      uses: [
+        { who: "A suite of apps", text: "The errors, sign-ups and revenue of every product, side by side." },
+        { who: "A web agency", text: "Client sites monitored, with a monthly report in their colours." },
+        { who: "A site that sells", text: "Visits, funnels and payments, and an alert as soon as a number drops." },
+      ],
+      links: [
+        { id: "lamio", text: "Alerts land in a Lamio channel, where the team already talks." },
+        { id: "tickup", text: "Every new error opens a ticket in TickUp." },
+        { id: "metricove", text: "Followers and social reach come from Metricove." },
+      ],
+      faq: [
+        { q: "Does Orbi replace Sentry and Google Analytics?", a: "For errors and visit stats, yes. Your apps keep the Sentry SDKs they already use, only the DSN changes, and the stats script works without cookies." },
+        { q: "Where is the data stored?", a: "In Switzerland. The stats set no cookie and the IP address is never stored." },
+        { q: "Is Orbi ready?", a: "Orbi is in beta: errors, uptime and visit stats already work, and it gets better every week. Request access to try it." },
+        { q: "How can I try Orbi?", a: "Fill in the form at the bottom of the page: we'll get back to you with a trial account." },
+      ],
+    },
   },
 
   de: {
@@ -714,6 +781,36 @@ const PAGES: Record<Locale, Record<string, PageText>> = {
         { q: "Wann erscheint Maya Studio?", a: "Maya kommt bald. Hinterlass deine Adresse im Formular, um zum Start benachrichtigt zu werden." },
         { q: "Auf welchen Systemen?", a: "Als Desktop-App für Windows und macOS." },
         { q: "Welche Streaming-Protokolle?", a: "RTMP und SRT, mit Aufnahme in MP4." },
+      ],
+    },
+
+    orbi: {
+      title: "Statistiken und Fehler-Monitoring",
+      headline: ["Alles, was zählt,", "auf einem Bildschirm."],
+      intro: "Orbi vereint die Fehler deiner Apps, die Verfügbarkeit deiner Websites, Besuche, Social Media und Umsatz, am Computer und auf dem Handy. Auf einen Blick beantwortet es drei Fragen: Läuft alles, wächst es, was bringt es ein.",
+      features: [
+        { title: "Fehler nach Ursache gruppiert", text: "Mit Stacktrace, Browser, Version und Anzahl betroffener Personen. Kompatibel mit den Sentry-SDKs: Nur der DSN ändert sich." },
+        { title: "Verfügbarkeit jede Minute", text: "Orbi prüft, ob deine Websites antworten und wie schnell, und warnt dich, bevor ein Zertifikat oder eine Domain abläuft." },
+        { title: "Besuche ohne Cookies, live", text: "Besucher, Seiten, Quellen, Länder und Geräte, ohne Cookies und ohne gespeicherte IP-Adresse." },
+        { title: "Umsatz und Social Media", text: "Abos, Kündigungen und fehlgeschlagene Zahlungen aus Stripe, Follower und Reichweite aus Metricove." },
+        { title: "Alarme auf dem Handy", text: "Push-Mitteilung, E-Mail, Nachricht in Lamio oder TickUp-Ticket. Orbi lässt sich auf iPhone und Mac installieren." },
+        { title: "Daten in der Schweiz", text: "In der Schweiz gehostet, ausgelegt auf DSG und DSGVO." },
+      ],
+      uses: [
+        { who: "Eine App-Suite", text: "Fehler, Anmeldungen und Umsatz jedes Produkts, nebeneinander." },
+        { who: "Eine Webagentur", text: "Die Websites der Kunden überwacht, mit einem Monatsbericht in ihren Farben." },
+        { who: "Ein Onlineshop", text: "Besuche, Funnels und Zahlungen, und ein Alarm, sobald eine Zahl einbricht." },
+      ],
+      links: [
+        { id: "lamio", text: "Die Alarme landen in einem Lamio-Kanal, wo das Team schon redet." },
+        { id: "tickup", text: "Jeder neue Fehler eröffnet ein Ticket in TickUp." },
+        { id: "metricove", text: "Follower und Reichweite kommen aus Metricove." },
+      ],
+      faq: [
+        { q: "Ersetzt Orbi Sentry und Google Analytics?", a: "Für Fehler und Besucherstatistiken ja. Deine Apps behalten die Sentry-SDKs, die sie schon nutzen, nur der DSN ändert sich, und das Statistik-Skript kommt ohne Cookies aus." },
+        { q: "Wo werden die Daten gespeichert?", a: "In der Schweiz. Die Statistiken setzen keine Cookies und die IP-Adresse wird nie gespeichert." },
+        { q: "Ist Orbi bereit?", a: "Orbi ist in der Beta: Fehler, Verfügbarkeit und Besucherstatistiken laufen schon, und es wird jede Woche besser. Frag einen Zugang an, um es zu testen." },
+        { q: "Wie kann ich Orbi testen?", a: "Füll das Formular unten auf der Seite aus: Wir melden uns mit einem Testzugang." },
       ],
     },
   },

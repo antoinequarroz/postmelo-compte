@@ -72,7 +72,19 @@ function migrate(conn: ReturnType<typeof db>) {
     );
     PLANS.forEach((p, i) => insert.run({ ...p, sort: (i + 1) * 10, created_at: now() }));
   });
+  // Orbi joins the suite, after the products already there, with the link to the app.
+  once("2026-11-orbi", () => {
+    const last = (conn.prepare("select coalesce(max(sort), 0) as n from crm_product").get() as { n: number }).n;
+    conn
+      .prepare(
+        "insert or ignore into crm_product (id, name, tagline, description, category, family, color, status, url, sort, created_at) values (@id, @name, @tagline, @description, @category, @family, @color, @status, @url, @sort, @created_at)",
+      )
+      .run({ ...ORBI, url: ORBI_URL, sort: last + 10, created_at: now() });
+    conn.prepare("update crm_product set url = ? where id = 'orbi' and url = ''").run(ORBI_URL);
+  });
 }
+
+const ORBI_URL = "https://orbi.postmelo.ch/";
 
 /** The formulas suggested on day one. Prices are placeholders to be decided: they stay drafts until published. */
 const PLANS = [
@@ -230,6 +242,13 @@ function crm() {
   return conn;
 }
 
+/** Orbi by PostMelo: the control room of the suite (errors, uptime, visits, revenue). Joined the catalogue on 2026-11-30. */
+const ORBI = {
+  id: "orbi", name: "Orbi", category: "Statistiques et monitoring", family: "pilotage", color: "#c026a3", status: "beta",
+  tagline: "Le poste de pilotage : erreurs, disponibilité, visites et revenus au même endroit.",
+  description: "Erreurs regroupées par cause, compatible avec les SDK Sentry\nDisponibilité vérifiée chaque minute, certificats et domaines\nStats de visites sans cookie, en direct\nRevenus Stripe et réseaux sociaux, alertes sur ton téléphone",
+};
+
 /** The products of the suite on day one, written from what each one does today. */
 const CATALOG = [
   {
@@ -267,9 +286,10 @@ const CATALOG = [
     tagline: "Le moteur de production : scènes, compositing et diffusion.",
     description: "Scènes, sources et mode studio aperçu / programme\nEnregistrement MP4 et diffusion RTMP / SRT\nEntièrement pilotable, Nino s'y branche\nApp desktop Windows et macOS",
   },
+  ORBI,
 ];
 
-export const FAMILIES = ["equipe", "media"] as const;
+export const FAMILIES = ["equipe", "media", "pilotage"] as const;
 
 const now = () => new Date().toISOString();
 const newId = () => crypto.randomUUID();

@@ -314,6 +314,12 @@ function seed(conn: ReturnType<typeof db>) {
       for (const [locale, t] of Object.entries(byLocale)) insert.run(id, locale, t.category, t.tagline, t.description);
     }
   });
+  // Orbi joined the catalogue after the first texts: its English and German come here.
+  once(conn, "2026-11-textes-orbi", () => {
+    if (!listProducts().some((p) => p.id === "orbi")) return;
+    const insert = conn.prepare("insert or ignore into site_product_text (product_id, locale, category, tagline, description) values (?, ?, ?, ?, ?)");
+    for (const [locale, t] of Object.entries(PRODUCT_TEXTS.orbi)) insert.run("orbi", locale, t.category, t.tagline, t.description);
+  });
   once(conn, "2026-11-premiers-articles", () => {
     if ((conn.prepare("select count(*) as n from site_post").get() as { n: number }).n) return;
     const insert = conn.prepare(
@@ -362,6 +368,10 @@ const PRODUCT_TEXTS: Record<string, Text3> = {
   maya: {
     en: { category: "Production and broadcast", tagline: "The production engine: scenes, compositing and broadcast.", description: "Scenes, sources and studio mode preview / program\nMP4 recording and RTMP / SRT streaming\nFully remote-controllable, Nino plugs into it\nDesktop app for Windows and macOS" },
     de: { category: "Produktion und Ausstrahlung", tagline: "Die Produktionsmaschine: Szenen, Compositing und Ausstrahlung.", description: "Szenen, Quellen und Studiomodus Vorschau / Programm\nMP4-Aufnahme und Streaming über RTMP / SRT\nVollständig fernsteuerbar, Nino dockt an\nDesktop-App für Windows und macOS" },
+  },
+  orbi: {
+    en: { category: "Analytics and monitoring", tagline: "The control room: errors, uptime, visits and revenue in one place.", description: "Errors grouped by cause, compatible with the Sentry SDKs\nUptime checked every minute, certificates and domains\nCookie-free visit stats, live\nStripe revenue and social media, alerts on your phone" },
+    de: { category: "Statistiken und Monitoring", tagline: "Die Kommandozentrale: Fehler, Verfügbarkeit, Besuche und Umsatz an einem Ort.", description: "Fehler nach Ursache gruppiert, kompatibel mit den Sentry-SDKs\nVerfügbarkeit jede Minute geprüft, Zertifikate und Domains\nBesucherstatistiken ohne Cookies, live\nStripe-Umsatz und Social Media, Alarme auf deinem Handy" },
   },
 };
 

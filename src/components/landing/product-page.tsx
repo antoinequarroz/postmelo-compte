@@ -1,4 +1,4 @@
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -26,6 +26,7 @@ const T = {
     notify: "Être prévenu du lancement",
     try: (name: string) => `Essayer ${name}`,
     demo: "Voir la démo",
+    open: (name: string) => `Ouvrir ${name}`,
     tip: "À essayer :",
     what: (name: string) => `Ce que fait ${name}`,
     who: "Pour qui",
@@ -51,6 +52,7 @@ const T = {
     notify: "Get notified at launch",
     try: (name: string) => `Try ${name}`,
     demo: "See the demo",
+    open: (name: string) => `Open ${name}`,
     tip: "Try this:",
     what: (name: string) => `What ${name} does`,
     who: "Who it's for",
@@ -76,6 +78,7 @@ const T = {
     notify: "Zum Start benachrichtigen",
     try: (name: string) => `${name} testen`,
     demo: "Demo ansehen",
+    open: (name: string) => `${name} öffnen`,
     tip: "Probier mal:",
     what: (name: string) => `Was ${name} kann`,
     who: "Für wen",
@@ -237,6 +240,12 @@ export async function ProductPage({ id, locale }: { id: string; locale: Locale }
               <a href="#demo" className="press inline-flex h-12 items-center rounded-full border border-line-strong px-6 text-[15px] font-medium text-ink hover:bg-[var(--glass-05)]">
                 {t.demo}
               </a>
+              {p.url.startsWith("https://") && (
+                <a href={p.url} target="_blank" rel="noopener" className="press inline-flex h-12 items-center gap-1.5 rounded-full px-4 text-[15px] font-medium text-ink-2 hover:text-ink">
+                  {t.open(p.name)}
+                  <ArrowUpRight className="size-4" />
+                </a>
+              )}
             </div>
           </div>
 
