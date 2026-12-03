@@ -4,3 +4,5 @@ allowBuilds:
 # Next 15.5 pins an old postcss with known flaws (GHSA-fxqj-rqcc-2cmp and others): use a fixed one.
 overrides:
   postcss: ">=8.5.23 <9"
+  # eslint pins cross-spawn 7.0.x (GHSA-ghv9-86vm-4v8m, critical on Windows): use a fixed one.
+  cross-spawn: ">=7.1.0 <8"
