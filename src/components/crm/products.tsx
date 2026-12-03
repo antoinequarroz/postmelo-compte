@@ -11,7 +11,7 @@ import { productFields } from "./fields";
 import { ProductTranslations } from "./product-texts";
 import { Badge, DeleteButton, Empty, NewButton, RecordModal, selectClass, useCrm } from "./kit";
 
-const FAMILY_LABEL: Record<string, string> = { equipe: "Travailler ensemble", media: "Créer et diffuser" };
+const FAMILY_LABEL: Record<string, string> = { equipe: "Travailler ensemble", media: "Créer et diffuser", pilotage: "Piloter et mesurer" };
 
 export function ProductList({ products, stats, texts = [] }: { products: Product[]; stats: { id: string; active: number; trial: number; mrr: number }[]; texts?: ProductText[] }) {
   const crm = useCrm();

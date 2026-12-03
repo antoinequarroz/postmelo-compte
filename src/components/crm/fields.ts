@@ -47,7 +47,7 @@ export const dealFields = (products: Option[], companies?: Option[]): FieldDef[]
 export const productFields: FieldDef[] = [
   { key: "name", label: "Nom", required: true, half: true },
   { key: "category", label: "Catégorie", half: true, placeholder: "Ex. : Communication" },
-  { key: "family", label: "Famille", type: "select", options: [{ value: "equipe", label: "Travailler ensemble" }, { value: "media", label: "Créer et diffuser" }], half: true },
+  { key: "family", label: "Famille", type: "select", options: [{ value: "equipe", label: "Travailler ensemble" }, { value: "media", label: "Créer et diffuser" }, { value: "pilotage", label: "Piloter et mesurer" }], half: true },
   { key: "color", label: "Couleur", half: true, placeholder: "#6f42e6", hint: "La couleur de l'app, en #RRGGBB. Vide : noir et blanc." },
   { key: "tagline", label: "Accroche", hint: "Une phrase, affichée sur la page d'accueil." },
   { key: "description", label: "Points forts", type: "textarea", hint: "Un point par ligne, affichés avec une coche." },

@@ -23,6 +23,7 @@ const STEPS: Record<Locale, Step[]> = {
     { id: "nino", when: "Jeudi, 10 h", title: "Le tournage", text: "Nino Studio pilote OBS et passe d'une caméra à l'autre selon qui parle. Les prises sont prêtes pour DaVinci Resolve." },
     { id: "maya", when: "Jeudi, même heure", title: "La diffusion", text: "Pendant le tournage, Maya Studio compose les scènes, diffuse en direct et enregistre l'épisode en MP4." },
     { id: "metricove", when: "Vendredi", title: "Les extraits", text: "Les extraits montés et les carrousels partent sur Instagram, LinkedIn et YouTube, programmés dans Metricove." },
+    { id: "orbi", when: "Lundi suivant", title: "Le bilan", text: "Orbi montre ce que l'épisode a donné : visites du site, abonnés gagnés sur les réseaux et nouveaux abonnements, au même endroit." },
   ],
   en: [
     { id: "lamio", when: "Monday, 9 am", title: "The idea", text: "In Lamio's #podcast channel, someone suggests a guest. Three reactions later, it's settled." },
@@ -32,6 +33,7 @@ const STEPS: Record<Locale, Step[]> = {
     { id: "nino", when: "Thursday, 10 am", title: "The shoot", text: "Nino Studio drives OBS and switches cameras based on who is speaking. The takes are ready for DaVinci Resolve." },
     { id: "maya", when: "Thursday, same time", title: "The broadcast", text: "During the shoot, Maya Studio composes the scenes, streams live and records the episode as MP4." },
     { id: "metricove", when: "Friday", title: "The clips", text: "Edited clips and carousels go out on Instagram, LinkedIn and YouTube, scheduled in Metricove." },
+    { id: "orbi", when: "The next Monday", title: "The results", text: "Orbi shows what the episode brought in: site visits, followers gained on social media and new subscriptions, all in one place." },
   ],
   de: [
     { id: "lamio", when: "Montag, 9 Uhr", title: "Die Idee", text: "Im Kanal #podcast von Lamio schlägt jemand einen Gast vor. Drei Reaktionen später ist es entschieden." },
@@ -41,6 +43,7 @@ const STEPS: Record<Locale, Step[]> = {
     { id: "nino", when: "Donnerstag, 10 Uhr", title: "Der Dreh", text: "Nino Studio steuert OBS und wechselt die Kamera je nachdem, wer spricht. Die Aufnahmen sind bereit für DaVinci Resolve." },
     { id: "maya", when: "Donnerstag, gleiche Zeit", title: "Die Ausstrahlung", text: "Während des Drehs stellt Maya Studio die Szenen zusammen, sendet live und nimmt die Folge als MP4 auf." },
     { id: "metricove", when: "Freitag", title: "Die Ausschnitte", text: "Geschnittene Ausschnitte und Karussells gehen auf Instagram, LinkedIn und YouTube raus, geplant in Metricove." },
+    { id: "orbi", when: "Am Montag darauf", title: "Die Bilanz", text: "Orbi zeigt, was die Folge gebracht hat: Besuche auf der Website, neue Follower in den sozialen Netzwerken und neue Abos, an einem Ort." },
   ],
 };
 
