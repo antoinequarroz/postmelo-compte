@@ -3,7 +3,7 @@ import { BrandIcon } from "@/components/logo";
 import { cn } from "@/lib/utils";
 
 // Products with a picto in the identity kit (public/_compte/brand/<id>/).
-const PICTOS: Record<string, string> = { lamio: "lamio", cairn: "cairn", tickup: "tickup", alfred: "alfred", metricove: "metricove", nino: "nino", maya: "maya-studio" };
+const PICTOS: Record<string, string> = { lamio: "lamio", cairn: "cairn", tickup: "tickup", alfred: "alfred", metricove: "metricove", nino: "nino", maya: "maya-studio", orbi: "orbi" };
 
 const ICONS: Record<string, LucideIcon> = {
   lamio: MessagesSquare,

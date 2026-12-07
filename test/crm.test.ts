@@ -6,9 +6,14 @@ freshEnv();
 test("the catalogue starts with the products of the suite, Maya Studio and Nino Studio included", async () => {
   const { listProducts } = await import("@/server/crm");
   const ids = listProducts(true).map((p) => p.id);
-  expect(ids).toEqual(expect.arrayContaining(["lamio", "cairn", "tickup", "alfred", "metricove", "nino", "maya"]));
+  expect(ids).toEqual(expect.arrayContaining(["lamio", "cairn", "tickup", "alfred", "metricove", "nino", "maya", "orbi"]));
   // Postmelo Studio now lives inside Metricove.
   expect(ids).not.toContain("postmelo-studio");
+  // Orbi comes last, with the link to its app.
+  const orbi = listProducts(true).find((p) => p.id === "orbi");
+  expect(orbi).toMatchObject({ name: "Orbi", family: "pilotage", status: "beta", url: "https://orbi.postmelo.ch/" });
+  const { localizedProducts } = await import("@/server/content");
+  expect(localizedProducts("de").find((p) => p.id === "orbi")?.category).toBe("Statistiken und Monitoring");
 });
 
 test("a sale goes from prospect to client, and the dashboard follows", async () => {

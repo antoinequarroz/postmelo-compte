@@ -16,6 +16,7 @@ const M = {
     alfred: { title: "Alfred · Semaine 47", days: ["Lun", "Mar", "Mer", "Jeu", "Ven"], events: ["Tournage", "Point équipe", "Client Rhône", "Podcast live", "RDV · Léa"], confirmed: "Rendez-vous confirmé", confirmedWhen: "Vendredi 10:30 · e-mail envoyé" },
     metricove: { title: "Metricove · Calendrier", week: "Cette semaine", posts: [{ d: "Jeu 9:00", t: "Épisode 12 · annonce" }, { d: "Ven 12:30", t: "Coulisses du tournage" }, { d: "Sam 18:00", t: "Extrait « Les Coulisses »" }], episode: "Épisode 12", caption: "Le nouvel épisode est là. On parle d'outils, d'équipe et de vidéo 🎬", views: "12,4 k" },
     nino: { title: "Nino Studio · Régie", program: "PROGRAMME", shot: "Plan large · automatique", mics: "Micros", live: "En direct" },
+    orbi: { title: "Orbi · Aperçu", kpis: [{ l: "En direct", v: "128" }, { l: "Revenus du mois", v: "CHF 4 820" }, { l: "Disponibilité", v: "99,98 %" }], visits: "Visites · 7 jours", errors: "Erreurs", errorList: [{ e: "TypeError: items is undefined", w: "lamio.ch · /canaux", n: "12" }, { e: "Paiement refusé (Stripe)", w: "metricove · checkout", n: "3" }, { e: "Délai dépassé : /api/agenda", w: "alfred · serveur", n: "1" }], ok: "Tout fonctionne" },
     maya: { title: "Maya Studio · Scène « Plateau »", scenes: "Scènes", sceneList: ["Intro", "Plateau", "Invité", "Écran", "Fin"], sources: "Sources", sourceList: ["Écran", "Caméra", "Logo", "Titre"], bitrate: "Débit", rate: "6,2 Mb/s" },
   },
   en: {
@@ -25,6 +26,7 @@ const M = {
     alfred: { title: "Alfred · Week 47", days: ["Mon", "Tue", "Wed", "Thu", "Fri"], events: ["Shoot", "Team meeting", "Client Rhône", "Live podcast", "Meeting · Léa"], confirmed: "Booking confirmed", confirmedWhen: "Friday 10:30 · email sent" },
     metricove: { title: "Metricove · Calendar", week: "This week", posts: [{ d: "Thu 9:00", t: "Episode 12 · announcement" }, { d: "Fri 12:30", t: "Behind the shoot" }, { d: "Sat 18:00", t: "Clip “Behind the Scenes”" }], episode: "Episode 12", caption: "The new episode is out. We talk tools, teams and video 🎬", views: "12.4k" },
     nino: { title: "Nino Studio · Control room", program: "PROGRAM", shot: "Wide shot · automatic", mics: "Mics", live: "Go live" },
+    orbi: { title: "Orbi · Overview", kpis: [{ l: "Live", v: "128" }, { l: "Revenue this month", v: "CHF 4,820" }, { l: "Uptime", v: "99.98%" }], visits: "Visits · 7 days", errors: "Errors", errorList: [{ e: "TypeError: items is undefined", w: "lamio.ch · /channels", n: "12" }, { e: "Payment declined (Stripe)", w: "metricove · checkout", n: "3" }, { e: "Timeout: /api/agenda", w: "alfred · server", n: "1" }], ok: "All systems up" },
     maya: { title: "Maya Studio · Scene “Stage”", scenes: "Scenes", sceneList: ["Intro", "Stage", "Guest", "Screen", "Outro"], sources: "Sources", sourceList: ["Screen", "Camera", "Logo", "Title"], bitrate: "Bitrate", rate: "6.2 Mb/s" },
   },
   de: {
@@ -34,6 +36,7 @@ const M = {
     alfred: { title: "Alfred · Woche 47", days: ["Mo", "Di", "Mi", "Do", "Fr"], events: ["Dreh", "Teammeeting", "Kunde Rhône", "Live-Podcast", "Termin · Léa"], confirmed: "Termin bestätigt", confirmedWhen: "Freitag 10:30 · E-Mail gesendet" },
     metricove: { title: "Metricove · Kalender", week: "Diese Woche", posts: [{ d: "Do 9:00", t: "Folge 12 · Ankündigung" }, { d: "Fr 12:30", t: "Hinter den Kulissen des Drehs" }, { d: "Sa 18:00", t: "Ausschnitt «Hinter den Kulissen»" }], episode: "Folge 12", caption: "Die neue Folge ist da. Wir reden über Tools, Teams und Video 🎬", views: "12,4 Tsd." },
     nino: { title: "Nino Studio · Regie", program: "PROGRAMM", shot: "Totale · automatisch", mics: "Mikrofone", live: "Live gehen" },
+    orbi: { title: "Orbi · Übersicht", kpis: [{ l: "Live", v: "128" }, { l: "Umsatz im Monat", v: "CHF 4820" }, { l: "Verfügbarkeit", v: "99,98 %" }], visits: "Besuche · 7 Tage", errors: "Fehler", errorList: [{ e: "TypeError: items is undefined", w: "lamio.ch · /kanaele", n: "12" }, { e: "Zahlung abgelehnt (Stripe)", w: "metricove · Checkout", n: "3" }, { e: "Zeitüberschreitung: /api/agenda", w: "alfred · Server", n: "1" }], ok: "Alles läuft" },
     maya: { title: "Maya Studio · Szene «Set»", scenes: "Szenen", sceneList: ["Intro", "Set", "Gast", "Bildschirm", "Ende"], sources: "Quellen", sourceList: ["Bildschirm", "Kamera", "Logo", "Titel"], bitrate: "Bitrate", rate: "6,2 Mb/s" },
   },
 };
@@ -499,6 +502,52 @@ function Maya({ color, on, chrome, t: all }: MockProps) {
   );
 }
 
+function Orbi({ color, on, chrome, t: all }: MockProps) {
+  const t = all.orbi;
+  return (
+    <Window title={t.title} color={color} on={on} chrome={chrome}>
+      <div className="grid h-full grid-cols-[1.2fr_1fr] gap-3 p-4 max-sm:grid-cols-1">
+        <div className="flex min-h-0 flex-col gap-3">
+          <div className="grid grid-cols-3 gap-2">
+            {t.kpis.map((k, i) => (
+              <div key={k.l} className="msg rounded-lg bg-wash/[0.03] px-2.5 py-2" style={{ animationDelay: `${300 + i * 120}ms` }}>
+                <p className="truncate text-[9.5px] text-ink-3">{k.l}</p>
+                <p className="tabular mt-0.5 truncate text-[14px] font-semibold">{k.v}</p>
+              </div>
+            ))}
+          </div>
+          <div className="flex min-h-0 flex-1 flex-col rounded-lg bg-wash/[0.03] p-2.5">
+            <p className="text-[10px] uppercase tracking-wider text-ink-3">{t.visits}</p>
+            <svg viewBox="0 0 200 70" className="mt-1 min-h-0 w-full flex-1" preserveAspectRatio="none" aria-hidden>
+              <polyline className="graph" fill="none" stroke={color} strokeWidth="2" vectorEffect="non-scaling-stroke" points="0,52 25,48 50,50 75,38 100,42 125,30 150,33 175,18 200,22" />
+            </svg>
+          </div>
+        </div>
+        <div className="flex min-h-0 flex-col gap-2 max-sm:hidden">
+          <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-ink-3">
+            {t.errors}
+            <span className="ml-auto flex items-center gap-1 normal-case tracking-normal text-[var(--ok-text)]">
+              <CheckCircle2 className="size-3" /> {t.ok}
+            </span>
+          </p>
+          {t.errorList.map((e, i) => (
+            <div key={e.e} className="msg rounded-lg bg-wash/[0.03] px-2.5 py-2" style={{ animationDelay: `${600 + i * 150}ms` }}>
+              <div className="flex items-center gap-2">
+                <span className="size-1.5 shrink-0 rounded-full" style={{ background: i === 0 ? color : "var(--ink-3)" }} />
+                <span className="min-w-0 flex-1 truncate font-mono text-[10.5px]">{e.e}</span>
+                <span className="tabular shrink-0 rounded-full px-1.5 text-[9.5px] font-medium" style={{ background: soft(color, 18) }}>
+                  {e.n}
+                </span>
+              </div>
+              <p className="mt-0.5 truncate pl-3.5 text-[10px] text-ink-3">{e.w}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Window>
+  );
+}
+
 function Generic({ color, on, chrome, name }: MockProps & { name: string }) {
   return (
     <Window title={name} color={color} on={on} chrome={chrome}>
@@ -517,6 +566,7 @@ const MOCKS: Record<string, (p: MockProps) => React.ReactElement> = {
   metricove: Metricove,
   nino: Nino,
   maya: Maya,
+  orbi: Orbi,
 };
 
 /** One app's interface. With `chrome` (the default) it has its own window and title bar; without, it is drawn bare. */

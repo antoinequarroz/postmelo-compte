@@ -10,6 +10,7 @@ export const TRY: Record<Locale, Record<string, string>> = {
     metricove: "Fais rédiger un post par l'IA, choisis tes réseaux et programme-le.",
     nino: "Laisse la réalisation automatique suivre la voix, ou coupe toi-même sur une caméra.",
     maya: "Prépare une scène dans l'aperçu, puis envoie-la à l'antenne.",
+    orbi: "Ouvre une erreur pour voir sa trace, puis marque-la comme corrigée.",
   },
   en: {
     lamio: "Write in #studio, react to a message, switch from one channel to another.",
@@ -19,6 +20,7 @@ export const TRY: Record<Locale, Record<string, string>> = {
     metricove: "Let the AI write a post, pick your networks and schedule it.",
     nino: "Let auto-directing follow the voice, or cut to a camera yourself.",
     maya: "Set up a scene in the preview, then send it to air.",
+    orbi: "Open an error to see its trace, then mark it as fixed.",
   },
   de: {
     lamio: "Schreib in #studio, reagiere auf eine Nachricht, wechsle zwischen den Kanälen.",
@@ -28,5 +30,6 @@ export const TRY: Record<Locale, Record<string, string>> = {
     metricove: "Lass die KI einen Post schreiben, wähl deine Netzwerke und plane ihn ein.",
     nino: "Lass die automatische Regie der Stimme folgen oder schneide selbst auf eine Kamera.",
     maya: "Bereite eine Szene in der Vorschau vor und schick sie dann auf Sendung.",
+    orbi: "Öffne einen Fehler, um seinen Stacktrace zu sehen, und markiere ihn dann als behoben.",
   },
 };

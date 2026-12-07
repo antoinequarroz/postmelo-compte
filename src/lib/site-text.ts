@@ -27,7 +27,7 @@ export const STATUS_LABEL: Record<Locale, Record<string, string>> = {
 };
 
 export const FAMILY_LABEL: Record<Locale, Record<string, string>> = {
-  fr: { equipe: "Travailler ensemble", media: "Créer et diffuser" },
-  en: { equipe: "Work together", media: "Create and broadcast" },
-  de: { equipe: "Zusammenarbeiten", media: "Erstellen und senden" },
+  fr: { equipe: "Travailler ensemble", media: "Créer et diffuser", pilotage: "Piloter et mesurer" },
+  en: { equipe: "Work together", media: "Create and broadcast", pilotage: "Measure and monitor" },
+  de: { equipe: "Zusammenarbeiten", media: "Erstellen und senden", pilotage: "Messen und überwachen" },
 };

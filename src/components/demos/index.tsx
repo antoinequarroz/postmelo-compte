@@ -8,6 +8,7 @@ import { LamioDemo } from "./lamio";
 import { MayaDemo } from "./maya";
 import { MetricoveDemo } from "./metricove";
 import { NinoDemo } from "./nino";
+import { OrbiDemo } from "./orbi";
 import { TickUpDemo } from "./tickup";
 
 const DEMOS: Record<string, (p: { color: string; locale: Locale }) => React.ReactElement> = {
@@ -18,6 +19,7 @@ const DEMOS: Record<string, (p: { color: string; locale: Locale }) => React.Reac
   metricove: MetricoveDemo,
   nino: NinoDemo,
   maya: MayaDemo,
+  orbi: OrbiDemo,
 };
 
 /** The apps that have a live demo. */
