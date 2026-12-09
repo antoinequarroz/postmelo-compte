@@ -82,9 +82,21 @@ function migrate(conn: ReturnType<typeof db>) {
       .run({ ...ORBI, url: ORBI_URL, sort: last + 10, created_at: now() });
     conn.prepare("update crm_product set url = ? where id = 'orbi' and url = ''").run(ORBI_URL);
   });
+  // StickUp joins the suite next to TickUp (its tickets come from StickUp's sticky notes), with the link to the app.
+  once("2026-12-stickup", () => {
+    const tickup = conn.prepare("select sort from crm_product where id = 'tickup'").get() as { sort: number } | undefined;
+    const last = tickup ? tickup.sort - 5 : (conn.prepare("select coalesce(max(sort), 0) as n from crm_product").get() as { n: number }).n;
+    conn
+      .prepare(
+        "insert or ignore into crm_product (id, name, tagline, description, category, family, color, status, url, sort, created_at) values (@id, @name, @tagline, @description, @category, @family, @color, @status, @url, @sort, @created_at)",
+      )
+      .run({ ...STICKUP, url: STICKUP_URL, sort: last + 10, created_at: now() });
+    conn.prepare("update crm_product set url = ? where id = 'stickup' and url = ''").run(STICKUP_URL);
+  });
 }
 
 const ORBI_URL = "https://orbi.postmelo.ch/";
+const STICKUP_URL = "https://stickup.postmelo.ch/";
 
 /** The formulas suggested on day one. Prices are placeholders to be decided: they stay drafts until published. */
 const PLANS = [
@@ -249,6 +261,13 @@ const ORBI = {
   description: "Erreurs regroupées par cause, compatible avec les SDK Sentry\nDisponibilité vérifiée chaque minute, certificats et domaines\nStats de visites sans cookie, en direct\nRevenus Stripe et réseaux sociaux, alertes sur ton téléphone",
 };
 
+/** StickUp: the whiteboard of the suite (sticky notes, shapes, arrows, live together). Joined the catalogue on 2026-12-09. */
+const STICKUP = {
+  id: "stickup", name: "StickUp", category: "Tableau blanc", family: "equipe", color: "#f2b80c", status: "beta",
+  tagline: "Le tableau blanc de l'équipe : post-it, formes et flèches, à plusieurs et en direct.",
+  description: "Canevas infini : post-it, formes, texte, crayon, cadres et flèches\nÀ plusieurs en direct, avec les curseurs de chacun\nModèles brainstorming, rétrospective et kanban\nDes post-it qui deviennent des tickets TickUp",
+};
+
 /** The products of the suite on day one, written from what each one does today. */
 const CATALOG = [
   {
@@ -266,6 +285,7 @@ const CATALOG = [
     tagline: "Projets, epics et tickets, en kanban ou en liste.",
     description: "Kanban, liste, sprints et planning Gantt\nRoadmap de tous les projets\nGitHub relié aux tickets\nImport depuis Linear",
   },
+  STICKUP,
   {
     id: "alfred", name: "Alfred", category: "Agenda et rendez-vous", family: "equipe", color: "#2f8fd8", status: "beta",
     tagline: "L'assistant de ton temps : agenda et prise de rendez-vous.",

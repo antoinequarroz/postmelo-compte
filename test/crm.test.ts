@@ -6,7 +6,7 @@ freshEnv();
 test("the catalogue starts with the products of the suite, Maya Studio and Nino Studio included", async () => {
   const { listProducts } = await import("@/server/crm");
   const ids = listProducts(true).map((p) => p.id);
-  expect(ids).toEqual(expect.arrayContaining(["lamio", "cairn", "tickup", "alfred", "metricove", "nino", "maya", "orbi"]));
+  expect(ids).toEqual(expect.arrayContaining(["lamio", "cairn", "tickup", "alfred", "metricove", "nino", "maya", "orbi", "stickup"]));
   // Postmelo Studio now lives inside Metricove.
   expect(ids).not.toContain("postmelo-studio");
   // Orbi comes last, with the link to its app.
@@ -14,6 +14,10 @@ test("the catalogue starts with the products of the suite, Maya Studio and Nino 
   expect(orbi).toMatchObject({ name: "Orbi", family: "pilotage", status: "beta", url: "https://orbi.postmelo.ch/" });
   const { localizedProducts } = await import("@/server/content");
   expect(localizedProducts("de").find((p) => p.id === "orbi")?.category).toBe("Statistiken und Monitoring");
+  // StickUp, the whiteboard, joins the apps to work together, with its link and its texts in English and German.
+  const stickup = listProducts(true).find((p) => p.id === "stickup");
+  expect(stickup).toMatchObject({ name: "StickUp", family: "equipe", status: "beta", url: "https://stickup.postmelo.ch/" });
+  expect(localizedProducts("en").find((p) => p.id === "stickup")?.category).toBe("Whiteboard");
 });
 
 test("a sale goes from prospect to client, and the dashboard follows", async () => {

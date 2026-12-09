@@ -1,9 +1,9 @@
-import { Activity, Box, CalendarClock, Clapperboard, KanbanSquare, Megaphone, MessagesSquare, PenLine, Radio, Vault, type LucideIcon } from "lucide-react";
+import { Activity, Box, CalendarClock, Clapperboard, KanbanSquare, Megaphone, MessagesSquare, PenLine, Radio, StickyNote, Vault, type LucideIcon } from "lucide-react";
 import { BrandIcon } from "@/components/logo";
 import { cn } from "@/lib/utils";
 
 // Products with a picto in the identity kit (public/_compte/brand/<id>/).
-const PICTOS: Record<string, string> = { lamio: "lamio", cairn: "cairn", tickup: "tickup", alfred: "alfred", metricove: "metricove", nino: "nino", maya: "maya-studio", orbi: "orbi" };
+const PICTOS: Record<string, string> = { lamio: "lamio", cairn: "cairn", tickup: "tickup", alfred: "alfred", metricove: "metricove", nino: "nino", maya: "maya-studio", orbi: "orbi", stickup: "stickup" };
 
 const ICONS: Record<string, LucideIcon> = {
   lamio: MessagesSquare,
@@ -15,6 +15,7 @@ const ICONS: Record<string, LucideIcon> = {
   nino: Clapperboard,
   maya: Radio,
   orbi: Activity,
+  stickup: StickyNote,
 };
 
 /** The bare glyph of a product, without its tile: for quiet, monochrome places. */
