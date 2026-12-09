@@ -1,6 +1,7 @@
 import {
   Activity,
   AtSign,
+  Bot,
   BellRing,
   Bug,
   ChartLine,
@@ -21,12 +22,14 @@ import {
   KeyRound,
   Laptop,
   Layers,
+  LayoutTemplate,
   ListTodo,
   type LucideIcon,
   Mail,
   Map as MapIcon,
   MessagesSquare,
   MonitorPlay,
+  MousePointer2,
   NotebookPen,
   Paperclip,
   Plug,
@@ -38,6 +41,7 @@ import {
   ShieldCheck,
   Smartphone,
   Sparkles,
+  StickyNote,
   Users,
   Wand2,
 } from "lucide-react";
@@ -75,6 +79,7 @@ const ICONS: Record<string, LucideIcon[]> = {
   nino: [MonitorPlay, Wand2, Users, Radio, FileDown, Camera],
   maya: [Layers, MonitorPlay, Clapperboard, Radio, Plug, Laptop],
   orbi: [Bug, Activity, ChartLine, CreditCard, BellRing, ShieldCheck],
+  stickup: [StickyNote, MousePointer2, LayoutTemplate, KanbanSquare, Bot, FileDown],
 };
 
 const PLATFORMS: Record<string, string> = {
@@ -86,6 +91,7 @@ const PLATFORMS: Record<string, string> = {
   nino: "Windows, macOS, iPadOS",
   maya: "Windows, macOS",
   orbi: "Web, iOS, macOS",
+  stickup: "Web, macOS, iOS",
 };
 
 const PAGES: Record<Locale, Record<string, PageText>> = {
@@ -327,6 +333,36 @@ const PAGES: Record<Locale, Record<string, PageText>> = {
         { q: "Où sont stockées les données ?", a: "En Suisse. Les stats ne posent pas de cookie et l'adresse IP n'est jamais stockée." },
         { q: "Orbi est-il prêt ?", a: "Orbi est en bêta : erreurs, disponibilité et stats de visites fonctionnent déjà, et il s'améliore chaque semaine. Demande un accès pour l'essayer." },
         { q: "Comment essayer Orbi ?", a: "Remplis le formulaire en bas de la page : on te répond avec un accès d'essai." },
+      ],
+    },
+
+    stickup: {
+      title: "Tableau blanc collaboratif",
+      headline: ["Le tableau blanc", "où naissent les idées."],
+      intro: "StickUp est un canevas infini où l'on pose des post-it, des formes, du texte et des flèches, à plusieurs et en direct. Pour un brainstorming, une rétro, un kanban vite fait ou un schéma. Les idées retenues deviennent des tickets TickUp, sans recopier.",
+      features: [
+        { title: "Post-it, formes et flèches", text: "Post-it en huit couleurs, rectangles, ellipses, losanges, texte libre, crayon et cadres. Les flèches suivent les formes qu'on déplace." },
+        { title: "À plusieurs, en direct", text: "Les curseurs, les sélections et les noms de chacun. Chacun annule ses propres gestes, et une coupure de réseau se rattrape toute seule." },
+        { title: "Modèles prêts à l'emploi", text: "Brainstorming, rétrospective ou kanban : le tableau est prêt en un clic." },
+        { title: "Des post-it aux tickets", text: "Choisis des post-it, ils deviennent des tickets TickUp. Le badge sur le post-it se coche quand le ticket est terminé." },
+        { title: "Les agents IA s'y mettent aussi", text: "Claude et les autres agents posent des post-it et des schémas sur le tableau, en direct, sous leur propre nom." },
+        { title: "Export PNG et SVG", text: "Le tableau entier ou la sélection, net sur écran Retina, prêt à glisser dans une présentation." },
+      ],
+      uses: [
+        { who: "Une équipe produit", text: "La rétro du sprint sur un modèle, puis les actions envoyées dans TickUp." },
+        { who: "Une agence", text: "L'atelier de lancement avec le client : idées, parcours et arborescence sur le même tableau." },
+        { who: "Un studio", text: "Le déroulé de l'épisode en post-it, réorganisé à plusieurs avant le tournage." },
+      ],
+      links: [
+        { id: "tickup", text: "Les post-it choisis deviennent des tickets TickUp, et un tableau se relie à un projet." },
+        { id: "lamio", text: "Chaque nouveau tableau s'annonce dans un canal Lamio." },
+        { id: "cairn", text: "Le brief écrit dans Cairn devient un atelier sur StickUp." },
+      ],
+      faq: [
+        { q: "StickUp remplace-t-il Miro ?", a: "Pour les ateliers d'équipe, oui : post-it, formes, flèches, cadres, modèles et collaboration en direct, avec le même compte que le reste de la suite." },
+        { q: "Combien de personnes sur un tableau ?", a: "Toute l'équipe. Chacun voit les curseurs des autres et ses propres gestes s'annulent sans toucher ceux des autres." },
+        { q: "StickUp est-il prêt ?", a: "StickUp est en bêta : les tableaux, le direct, les modèles et le lien avec TickUp fonctionnent déjà, et il s'améliore chaque semaine. Demande un accès pour l'essayer." },
+        { q: "Comment essayer StickUp ?", a: "Remplis le formulaire en bas de la page : on te répond avec un accès d'essai." },
       ],
     },
   },
@@ -571,6 +607,36 @@ const PAGES: Record<Locale, Record<string, PageText>> = {
         { q: "How can I try Orbi?", a: "Fill in the form at the bottom of the page: we'll get back to you with a trial account." },
       ],
     },
+
+    stickup: {
+      title: "Collaborative whiteboard",
+      headline: ["The whiteboard", "where ideas take shape."],
+      intro: "StickUp is an infinite canvas where you place sticky notes, shapes, text and arrows, together and live. For a brainstorm, a retro, a quick kanban or a diagram. The ideas you keep become TickUp tickets, with no copying.",
+      features: [
+        { title: "Sticky notes, shapes and arrows", text: "Sticky notes in eight colours, rectangles, ellipses, diamonds, free text, pen and frames. Arrows follow the shapes you move." },
+        { title: "Together, live", text: "Everyone's cursors, selections and names. Each person undoes their own moves, and a network drop catches up by itself." },
+        { title: "Ready-made templates", text: "Brainstorm, retrospective or kanban: the board is ready in one click." },
+        { title: "From sticky notes to tickets", text: "Pick sticky notes and they become TickUp tickets. The badge on the note gets ticked when the ticket is done." },
+        { title: "AI agents join in too", text: "Claude and other agents place sticky notes and diagrams on the board, live, under their own name." },
+        { title: "PNG and SVG export", text: "The whole board or the selection, sharp on Retina screens, ready to drop into a presentation." },
+      ],
+      uses: [
+        { who: "A product team", text: "The sprint retro on a template, then the actions sent to TickUp." },
+        { who: "An agency", text: "The kick-off workshop with the client: ideas, journeys and site map on the same board." },
+        { who: "A studio", text: "The episode rundown on sticky notes, rearranged together before the shoot." },
+      ],
+      links: [
+        { id: "tickup", text: "The sticky notes you pick become TickUp tickets, and a board links to a project." },
+        { id: "lamio", text: "Every new board is announced in a Lamio channel." },
+        { id: "cairn", text: "The brief written in Cairn becomes a workshop on StickUp." },
+      ],
+      faq: [
+        { q: "Does StickUp replace Miro?", a: "For team workshops, yes: sticky notes, shapes, arrows, frames, templates and live collaboration, with the same account as the rest of the suite." },
+        { q: "How many people on a board?", a: "The whole team. Everyone sees the others' cursors, and undoing your own moves never touches theirs." },
+        { q: "Is StickUp ready?", a: "StickUp is in beta: boards, live collaboration, templates and the TickUp link already work, and it gets better every week. Request access to try it." },
+        { q: "How can I try StickUp?", a: "Fill in the form at the bottom of the page: we'll get back to you with a trial account." },
+      ],
+    },
   },
 
   de: {
@@ -811,6 +877,36 @@ const PAGES: Record<Locale, Record<string, PageText>> = {
         { q: "Wo werden die Daten gespeichert?", a: "In der Schweiz. Die Statistiken setzen keine Cookies und die IP-Adresse wird nie gespeichert." },
         { q: "Ist Orbi bereit?", a: "Orbi ist in der Beta: Fehler, Verfügbarkeit und Besucherstatistiken laufen schon, und es wird jede Woche besser. Frag einen Zugang an, um es zu testen." },
         { q: "Wie kann ich Orbi testen?", a: "Füll das Formular unten auf der Seite aus: Wir melden uns mit einem Testzugang." },
+      ],
+    },
+
+    stickup: {
+      title: "Kollaboratives Whiteboard",
+      headline: ["Das Whiteboard", "für alle Ideen."],
+      intro: "StickUp ist eine unendliche Leinwand für Haftnotizen, Formen, Text und Pfeile, gemeinsam und live. Für ein Brainstorming, eine Retro, ein schnelles Kanban oder ein Schema. Die Ideen, die bleiben, werden zu TickUp-Tickets, ohne Abtippen.",
+      features: [
+        { title: "Haftnotizen, Formen und Pfeile", text: "Haftnotizen in acht Farben, Rechtecke, Ellipsen, Rauten, freier Text, Stift und Rahmen. Pfeile folgen den Formen, die du verschiebst." },
+        { title: "Gemeinsam, live", text: "Die Cursor, Auswahlen und Namen aller. Jede Person macht nur ihre eigenen Schritte rückgängig, und ein Netzunterbruch holt sich von selbst auf." },
+        { title: "Fertige Vorlagen", text: "Brainstorming, Retrospektive oder Kanban: Das Board ist mit einem Klick bereit." },
+        { title: "Von der Haftnotiz zum Ticket", text: "Wähl Haftnotizen aus, und sie werden zu TickUp-Tickets. Das Abzeichen auf der Notiz wird abgehakt, wenn das Ticket erledigt ist." },
+        { title: "KI-Agenten machen mit", text: "Claude und andere Agenten setzen Haftnotizen und Schemas aufs Board, live, unter ihrem eigenen Namen." },
+        { title: "Export als PNG und SVG", text: "Das ganze Board oder die Auswahl, scharf auf Retina-Bildschirmen, bereit für eine Präsentation." },
+      ],
+      uses: [
+        { who: "Ein Produktteam", text: "Die Sprint-Retro auf einer Vorlage, danach die Massnahmen direkt in TickUp." },
+        { who: "Eine Agentur", text: "Der Kick-off-Workshop mit dem Kunden: Ideen, Abläufe und Sitemap auf demselben Board." },
+        { who: "Ein Studio", text: "Der Ablauf der Folge auf Haftnotizen, gemeinsam umgestellt vor dem Dreh." },
+      ],
+      links: [
+        { id: "tickup", text: "Die ausgewählten Haftnotizen werden zu TickUp-Tickets, und ein Board lässt sich mit einem Projekt verknüpfen." },
+        { id: "lamio", text: "Jedes neue Board wird in einem Lamio-Kanal angekündigt." },
+        { id: "cairn", text: "Das Briefing aus Cairn wird zum Workshop auf StickUp." },
+      ],
+      faq: [
+        { q: "Ersetzt StickUp Miro?", a: "Für Team-Workshops ja: Haftnotizen, Formen, Pfeile, Rahmen, Vorlagen und Zusammenarbeit in Echtzeit, mit demselben Konto wie der Rest der Suite." },
+        { q: "Wie viele Personen auf einem Board?", a: "Das ganze Team. Alle sehen die Cursor der anderen, und wer etwas rückgängig macht, berührt nie die Schritte der anderen." },
+        { q: "Ist StickUp bereit?", a: "StickUp ist in der Beta: Boards, Live-Zusammenarbeit, Vorlagen und die Verbindung zu TickUp laufen schon, und es wird jede Woche besser. Frag einen Zugang an, um es zu testen." },
+        { q: "Wie kann ich StickUp testen?", a: "Füll das Formular unten auf der Seite aus: Wir melden uns mit einem Testzugang." },
       ],
     },
   },

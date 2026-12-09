@@ -18,6 +18,7 @@ const STEPS: Record<Locale, Step[]> = {
   fr: [
     { id: "lamio", when: "Lundi, 9 h", title: "L'idée", text: "Dans le canal #podcast de Lamio, quelqu'un lance un nom d'invitée. Trois réactions plus tard, c'est décidé." },
     { id: "cairn", when: "Lundi, 14 h", title: "Le brief", text: "L'angle, les questions et les liens s'écrivent dans Cairn. L'IA de Cairn retrouve ce que l'équipe avait déjà noté sur le sujet." },
+    { id: "stickup", when: "Mardi, 9 h", title: "Le déroulé", text: "L'équipe pose le déroulé de l'épisode en post-it sur un tableau StickUp, à plusieurs et en direct. Les post-it retenus partent dans TickUp." },
     { id: "tickup", when: "Mardi", title: "Les tâches", text: "Chaque étape devient un ticket dans TickUp, avec qui s'en occupe et pour quand : inviter, préparer le plateau, monter." },
     { id: "alfred", when: "Mercredi", title: "Le rendez-vous", text: "L'invitée choisit son créneau sur ta page Alfred. La confirmation part par e-mail, le tournage s'inscrit dans l'agenda." },
     { id: "nino", when: "Jeudi, 10 h", title: "Le tournage", text: "Nino Studio pilote OBS et passe d'une caméra à l'autre selon qui parle. Les prises sont prêtes pour DaVinci Resolve." },
@@ -28,6 +29,7 @@ const STEPS: Record<Locale, Step[]> = {
   en: [
     { id: "lamio", when: "Monday, 9 am", title: "The idea", text: "In Lamio's #podcast channel, someone suggests a guest. Three reactions later, it's settled." },
     { id: "cairn", when: "Monday, 2 pm", title: "The brief", text: "The angle, the questions and the links are written in Cairn. Cairn's AI finds what the team had already noted on the subject." },
+    { id: "stickup", when: "Tuesday, 9 am", title: "The rundown", text: "The team lays out the episode rundown on sticky notes on a StickUp board, together and live. The notes they keep go to TickUp." },
     { id: "tickup", when: "Tuesday", title: "The tasks", text: "Each step becomes a ticket in TickUp, with who is on it and by when: invite, set up the stage, edit." },
     { id: "alfred", when: "Wednesday", title: "The booking", text: "The guest picks a slot on your Alfred page. The confirmation goes out by email and the shoot lands in the calendar." },
     { id: "nino", when: "Thursday, 10 am", title: "The shoot", text: "Nino Studio drives OBS and switches cameras based on who is speaking. The takes are ready for DaVinci Resolve." },
@@ -38,6 +40,7 @@ const STEPS: Record<Locale, Step[]> = {
   de: [
     { id: "lamio", when: "Montag, 9 Uhr", title: "Die Idee", text: "Im Kanal #podcast von Lamio schlägt jemand einen Gast vor. Drei Reaktionen später ist es entschieden." },
     { id: "cairn", when: "Montag, 14 Uhr", title: "Das Briefing", text: "Blickwinkel, Fragen und Links entstehen in Cairn. Die KI von Cairn findet, was das Team zum Thema schon notiert hatte." },
+    { id: "stickup", when: "Dienstag, 9 Uhr", title: "Der Ablauf", text: "Das Team legt den Ablauf der Folge mit Haftnotizen auf einem StickUp-Board fest, gemeinsam und live. Die Notizen, die bleiben, gehen an TickUp." },
     { id: "tickup", when: "Dienstag", title: "Die Aufgaben", text: "Jeder Schritt wird ein Ticket in TickUp, mit wer und bis wann: einladen, Set vorbereiten, schneiden." },
     { id: "alfred", when: "Mittwoch", title: "Der Termin", text: "Der Gast wählt seinen Termin auf deiner Alfred-Seite. Die Bestätigung geht per E-Mail raus, der Dreh landet im Kalender." },
     { id: "nino", when: "Donnerstag, 10 Uhr", title: "Der Dreh", text: "Nino Studio steuert OBS und wechselt die Kamera je nachdem, wer spricht. Die Aufnahmen sind bereit für DaVinci Resolve." },

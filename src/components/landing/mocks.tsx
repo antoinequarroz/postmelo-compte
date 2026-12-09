@@ -1,4 +1,4 @@
-import { Camera, CheckCircle2, Eye, FileText, Hash, Image as ImageIcon, Lock, Mic, MonitorPlay, Plus, Radio, Search, Sparkles } from "lucide-react";
+import { Camera, CheckCircle2, Eye, FileText, Hash, Image as ImageIcon, Lock, Mic, MonitorPlay, MousePointer2, Plus, Radio, Search, Sparkles } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -17,6 +17,7 @@ const M = {
     metricove: { title: "Metricove · Calendrier", week: "Cette semaine", posts: [{ d: "Jeu 9:00", t: "Épisode 12 · annonce" }, { d: "Ven 12:30", t: "Coulisses du tournage" }, { d: "Sam 18:00", t: "Extrait « Les Coulisses »" }], episode: "Épisode 12", caption: "Le nouvel épisode est là. On parle d'outils, d'équipe et de vidéo 🎬", views: "12,4 k" },
     nino: { title: "Nino Studio · Régie", program: "PROGRAMME", shot: "Plan large · automatique", mics: "Micros", live: "En direct" },
     orbi: { title: "Orbi · Aperçu", kpis: [{ l: "En direct", v: "128" }, { l: "Revenus du mois", v: "CHF 4 820" }, { l: "Disponibilité", v: "99,98 %" }], visits: "Visites · 7 jours", errors: "Erreurs", errorList: [{ e: "TypeError: items is undefined", w: "lamio.ch · /canaux", n: "12" }, { e: "Paiement refusé (Stripe)", w: "metricove · checkout", n: "3" }, { e: "Délai dépassé : /api/agenda", w: "alfred · serveur", n: "1" }], ok: "Tout fonctionne" },
+    stickup: { title: "StickUp · Rétro du sprint 4", cols: [{ name: "Bien", notes: ["Générique validé du premier coup", "Tournage dans les temps"] }, { name: "À améliorer", notes: ["Sous-titres en retard", "Trop de retours par e-mail"] }, { name: "Actions", notes: ["Relire les sous-titres mardi", "Retours dans Lamio"] }], ticket: "TickUp" },
     maya: { title: "Maya Studio · Scène « Plateau »", scenes: "Scènes", sceneList: ["Intro", "Plateau", "Invité", "Écran", "Fin"], sources: "Sources", sourceList: ["Écran", "Caméra", "Logo", "Titre"], bitrate: "Débit", rate: "6,2 Mb/s" },
   },
   en: {
@@ -27,6 +28,7 @@ const M = {
     metricove: { title: "Metricove · Calendar", week: "This week", posts: [{ d: "Thu 9:00", t: "Episode 12 · announcement" }, { d: "Fri 12:30", t: "Behind the shoot" }, { d: "Sat 18:00", t: "Clip “Behind the Scenes”" }], episode: "Episode 12", caption: "The new episode is out. We talk tools, teams and video 🎬", views: "12.4k" },
     nino: { title: "Nino Studio · Control room", program: "PROGRAM", shot: "Wide shot · automatic", mics: "Mics", live: "Go live" },
     orbi: { title: "Orbi · Overview", kpis: [{ l: "Live", v: "128" }, { l: "Revenue this month", v: "CHF 4,820" }, { l: "Uptime", v: "99.98%" }], visits: "Visits · 7 days", errors: "Errors", errorList: [{ e: "TypeError: items is undefined", w: "lamio.ch · /channels", n: "12" }, { e: "Payment declined (Stripe)", w: "metricove · checkout", n: "3" }, { e: "Timeout: /api/agenda", w: "alfred · server", n: "1" }], ok: "All systems up" },
+    stickup: { title: "StickUp · Sprint 4 retro", cols: [{ name: "Went well", notes: ["Opening titles approved first time", "Shoot on schedule"] }, { name: "To improve", notes: ["Subtitles late", "Too much feedback by email"] }, { name: "Actions", notes: ["Proofread subtitles Tuesday", "Feedback in Lamio"] }], ticket: "TickUp" },
     maya: { title: "Maya Studio · Scene “Stage”", scenes: "Scenes", sceneList: ["Intro", "Stage", "Guest", "Screen", "Outro"], sources: "Sources", sourceList: ["Screen", "Camera", "Logo", "Title"], bitrate: "Bitrate", rate: "6.2 Mb/s" },
   },
   de: {
@@ -37,6 +39,7 @@ const M = {
     metricove: { title: "Metricove · Kalender", week: "Diese Woche", posts: [{ d: "Do 9:00", t: "Folge 12 · Ankündigung" }, { d: "Fr 12:30", t: "Hinter den Kulissen des Drehs" }, { d: "Sa 18:00", t: "Ausschnitt «Hinter den Kulissen»" }], episode: "Folge 12", caption: "Die neue Folge ist da. Wir reden über Tools, Teams und Video 🎬", views: "12,4 Tsd." },
     nino: { title: "Nino Studio · Regie", program: "PROGRAMM", shot: "Totale · automatisch", mics: "Mikrofone", live: "Live gehen" },
     orbi: { title: "Orbi · Übersicht", kpis: [{ l: "Live", v: "128" }, { l: "Umsatz im Monat", v: "CHF 4820" }, { l: "Verfügbarkeit", v: "99,98 %" }], visits: "Besuche · 7 Tage", errors: "Fehler", errorList: [{ e: "TypeError: items is undefined", w: "lamio.ch · /kanaele", n: "12" }, { e: "Zahlung abgelehnt (Stripe)", w: "metricove · Checkout", n: "3" }, { e: "Zeitüberschreitung: /api/agenda", w: "alfred · Server", n: "1" }], ok: "Alles läuft" },
+    stickup: { title: "StickUp · Retro Sprint 4", cols: [{ name: "Gut", notes: ["Vorspann auf Anhieb abgenommen", "Dreh im Zeitplan"] }, { name: "Verbessern", notes: ["Untertitel zu spät", "Zu viel Feedback per E-Mail"] }, { name: "Massnahmen", notes: ["Untertitel am Dienstag prüfen", "Feedback in Lamio"] }], ticket: "TickUp" },
     maya: { title: "Maya Studio · Szene «Set»", scenes: "Szenen", sceneList: ["Intro", "Set", "Gast", "Bildschirm", "Ende"], sources: "Quellen", sourceList: ["Bildschirm", "Kamera", "Logo", "Titel"], bitrate: "Bitrate", rate: "6,2 Mb/s" },
   },
 };
@@ -548,6 +551,47 @@ function Orbi({ color, on, chrome, t: all }: MockProps) {
   );
 }
 
+function StickUp({ color, on, chrome, t: all }: MockProps) {
+  const t = all.stickup;
+  const notes = ["#f5c330", "#f9a8c9", "#93c5fd"];
+  return (
+    <Window title={t.title} color={color} on={on} chrome={chrome}>
+      <div className="relative h-full overflow-hidden p-4" style={{ backgroundImage: "radial-gradient(var(--edge-12) 1px, transparent 1px)", backgroundSize: "16px 16px" }}>
+        <div className="grid h-full grid-cols-3 gap-3 rounded-xl border border-dashed border-[color:var(--edge-12)] p-3">
+          {t.cols.map((col, c) => (
+            <div key={col.name} className="flex min-h-0 flex-col gap-2">
+              <p className="text-[10px] uppercase tracking-wider text-ink-3">{col.name}</p>
+              {col.notes.map((n, i) => (
+                <div
+                  key={n}
+                  className="msg relative rounded-[3px] p-2 text-[10.5px] leading-snug text-[#231a02] shadow-[0_6px_14px_-8px_rgba(0,0,0,0.45)]"
+                  style={{ background: notes[c], rotate: `${(c + i) % 2 ? 1.2 : -1}deg`, animationDelay: `${300 + (c * 2 + i) * 140}ms` }}
+                >
+                  {n}
+                  {c === 2 && (
+                    <span className="absolute -bottom-1.5 right-1.5 flex items-center gap-0.5 rounded-full bg-[#121214] px-1.5 py-px text-[8.5px] font-semibold text-white">
+                      <CheckCircle2 className="size-2.5" /> {t.ticket}
+                    </span>
+                  )}
+                </div>
+              ))}
+            </div>
+          ))}
+        </div>
+        {/* Two people on the board, live */}
+        <span className="msg absolute left-[38%] top-[58%] flex items-start gap-1" style={{ animationDelay: "1300ms" }}>
+          <MousePointer2 className="size-3.5 fill-current" style={{ color: "#6f42e6" }} />
+          <span className="rounded-full bg-[#6f42e6] px-1.5 py-px text-[9px] font-medium text-white">Léa</span>
+        </span>
+        <span className="msg absolute right-[12%] top-[30%] flex items-start gap-1" style={{ animationDelay: "1600ms" }}>
+          <MousePointer2 className="size-3.5 fill-current" style={{ color }} />
+          <span className="rounded-full px-1.5 py-px text-[9px] font-medium text-[#231a02]" style={{ background: color }}>Marc</span>
+        </span>
+      </div>
+    </Window>
+  );
+}
+
 function Generic({ color, on, chrome, name }: MockProps & { name: string }) {
   return (
     <Window title={name} color={color} on={on} chrome={chrome}>
@@ -567,6 +611,7 @@ const MOCKS: Record<string, (p: MockProps) => React.ReactElement> = {
   nino: Nino,
   maya: Maya,
   orbi: Orbi,
+  stickup: StickUp,
 };
 
 /** One app's interface. With `chrome` (the default) it has its own window and title bar; without, it is drawn bare. */

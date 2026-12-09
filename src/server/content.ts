@@ -320,6 +320,12 @@ function seed(conn: ReturnType<typeof db>) {
     const insert = conn.prepare("insert or ignore into site_product_text (product_id, locale, category, tagline, description) values (?, ?, ?, ?, ?)");
     for (const [locale, t] of Object.entries(PRODUCT_TEXTS.orbi)) insert.run("orbi", locale, t.category, t.tagline, t.description);
   });
+  // StickUp joined the catalogue on 2026-12-09: its English and German come here.
+  once(conn, "2026-12-textes-stickup", () => {
+    if (!listProducts().some((p) => p.id === "stickup")) return;
+    const insert = conn.prepare("insert or ignore into site_product_text (product_id, locale, category, tagline, description) values (?, ?, ?, ?, ?)");
+    for (const [locale, t] of Object.entries(PRODUCT_TEXTS.stickup)) insert.run("stickup", locale, t.category, t.tagline, t.description);
+  });
   once(conn, "2026-11-premiers-articles", () => {
     if ((conn.prepare("select count(*) as n from site_post").get() as { n: number }).n) return;
     const insert = conn.prepare(
@@ -372,6 +378,10 @@ const PRODUCT_TEXTS: Record<string, Text3> = {
   orbi: {
     en: { category: "Analytics and monitoring", tagline: "The control room: errors, uptime, visits and revenue in one place.", description: "Errors grouped by cause, compatible with the Sentry SDKs\nUptime checked every minute, certificates and domains\nCookie-free visit stats, live\nStripe revenue and social media, alerts on your phone" },
     de: { category: "Statistiken und Monitoring", tagline: "Die Kommandozentrale: Fehler, Verfügbarkeit, Besuche und Umsatz an einem Ort.", description: "Fehler nach Ursache gruppiert, kompatibel mit den Sentry-SDKs\nVerfügbarkeit jede Minute geprüft, Zertifikate und Domains\nBesucherstatistiken ohne Cookies, live\nStripe-Umsatz und Social Media, Alarme auf deinem Handy" },
+  },
+  stickup: {
+    en: { category: "Whiteboard", tagline: "The team whiteboard: sticky notes, shapes and arrows, together and live.", description: "Infinite canvas: sticky notes, shapes, text, pen, frames and arrows\nLive together, with everyone's cursor\nBrainstorm, retrospective and kanban templates\nSticky notes that become TickUp tickets" },
+    de: { category: "Whiteboard", tagline: "Das Whiteboard des Teams: Haftnotizen, Formen und Pfeile, gemeinsam und live.", description: "Unendliche Leinwand: Haftnotizen, Formen, Text, Stift, Rahmen und Pfeile\nGemeinsam live, mit dem Cursor aller\nVorlagen für Brainstorming, Retrospektive und Kanban\nHaftnotizen, die zu TickUp-Tickets werden" },
   },
 };
 

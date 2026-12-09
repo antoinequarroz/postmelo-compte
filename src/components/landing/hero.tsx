@@ -31,6 +31,13 @@ const MINT = "#5fd3a8";
 const useIsoLayout = typeof window === "undefined" ? useEffect : useLayoutEffect;
 /** An app without a colour (TickUp) takes the ink of the theme. */
 const ink = (c: string) => c || "var(--ink)";
+/** A light accent (StickUp's yellow) takes dark text, like in the app itself. */
+const pale = (c: string) => {
+  const m = /^#([0-9a-f]{6})$/i.exec(c);
+  if (!m) return false;
+  const n = parseInt(m[1], 16);
+  return 0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) > 170;
+};
 const neutral = (c: string) => !c || c === "var(--ink)" || /^#f[0-9a-f]f[0-9a-f]e[0-9a-f]$/i.test(c);
 const tint = (c: string, pct = 16) => `color-mix(in oklab, ${ink(c)} ${pct}%, transparent)`;
 
@@ -44,6 +51,7 @@ const LIVE: Record<string, { badge?: string; slug: string }> = {
   nino: { slug: "nino/regie" },
   maya: { badge: "Live", slug: "maya/plateau" },
   orbi: { slug: "orbi/apercu" },
+  stickup: { slug: "stickup/retro" },
 };
 
 type Live = Record<string, { line: string; crumb: string; note: string }>;
@@ -60,6 +68,7 @@ const T = {
       nino: { line: "Épisode 14 · 62 %", crumb: "Régie", note: "Enregistrement" },
       maya: { line: "Direct ce soir à 20 h", crumb: "Plateau", note: "Direct à 20 h" },
       orbi: { line: "Tout fonctionne", crumb: "Aperçu", note: "128 visiteurs en direct" },
+      stickup: { line: "Rétro · 3 personnes", crumb: "Rétro du sprint", note: "12 post-it" },
     } as Live,
     feed: ["a partagé le montage du podcast", "a terminé « Habillage générique »", "a programmé 4 publications", "a ajouté « Contrat Atelier Nord »", "a lancé l'export 4K"],
     ago: ["il y a 2 min", "il y a 8 min", "il y a 21 min", "il y a 1 h", "il y a 2 h"],
@@ -86,7 +95,7 @@ const T = {
     soonLine: (name: string, suite: string) => `${name} arrive dans la suite ${suite}`,
     countLine: (suite: string, n: number) => `${suite} · ${n} applications`,
     title: ["Un seul compte.", "Un seul design.", "Toutes tes applications."],
-    sub: "Messagerie, notes, projets, agenda, réseaux sociaux, contenu, vidéo, direct et statistiques.",
+    sub: "Messagerie, notes, projets, tableau blanc, agenda, réseaux sociaux, contenu, vidéo, direct et statistiques.",
     subMore: (n: string) => ` ${n} applications qui se parlent, ouvertes avec une seule connexion.`,
     cta: "Demander un accès",
     open: "Ouvrir mon compte",
@@ -106,6 +115,7 @@ const T = {
       nino: { line: "Episode 14 · 62%", crumb: "Control room", note: "Recording" },
       maya: { line: "Live tonight at 8 pm", crumb: "Stage", note: "Live at 8 pm" },
       orbi: { line: "All systems up", crumb: "Overview", note: "128 visitors live" },
+      stickup: { line: "Retro · 3 people", crumb: "Sprint retro", note: "12 sticky notes" },
     } as Live,
     feed: ["shared the podcast edit", "finished “Opening titles”", "scheduled 4 posts", "added “Atelier Nord contract”", "started the 4K export"],
     ago: ["2 min ago", "8 min ago", "21 min ago", "1 h ago", "2 h ago"],
@@ -132,7 +142,7 @@ const T = {
     soonLine: (name: string, suite: string) => `${name} is coming to the ${suite} suite`,
     countLine: (suite: string, n: number) => `${suite} · ${n} apps`,
     title: ["One account.", "One design.", "All your apps."],
-    sub: "Messaging, notes, projects, calendar, social media, content, video, live and analytics.",
+    sub: "Messaging, notes, projects, whiteboard, calendar, social media, content, video, live and analytics.",
     subMore: (n: string) => ` ${n} apps that talk to each other, opened with a single sign-in.`,
     cta: "Request access",
     open: "Open my account",
@@ -152,6 +162,7 @@ const T = {
       nino: { line: "Folge 14 · 62 %", crumb: "Regie", note: "Aufnahme" },
       maya: { line: "Live heute um 20 Uhr", crumb: "Set", note: "Live um 20 Uhr" },
       orbi: { line: "Alles läuft", crumb: "Übersicht", note: "128 Besucher live" },
+      stickup: { line: "Retro · 3 Personen", crumb: "Sprint-Retro", note: "12 Haftnotizen" },
     } as Live,
     feed: ["hat den Podcast-Schnitt geteilt", "hat «Vorspann» abgeschlossen", "hat 4 Beiträge geplant", "hat «Vertrag Atelier Nord» hinzugefügt", "hat den 4K-Export gestartet"],
     ago: ["vor 2 Min.", "vor 8 Min.", "vor 21 Min.", "vor 1 Std.", "vor 2 Std."],
@@ -178,7 +189,7 @@ const T = {
     soonLine: (name: string, suite: string) => `${name} kommt in die ${suite}-Suite`,
     countLine: (suite: string, n: number) => `${suite} · ${n} Apps`,
     title: ["Ein Konto.", "Ein Design.", "Alle deine Apps."],
-    sub: "Chat, Notizen, Projekte, Kalender, Social Media, Inhalte, Video, Livestream und Statistiken.",
+    sub: "Chat, Notizen, Projekte, Whiteboard, Kalender, Social Media, Inhalte, Video, Livestream und Statistiken.",
     subMore: (n: string) => ` ${n} Apps, die miteinander reden, geöffnet mit einer einzigen Anmeldung.`,
     cta: "Zugang anfragen",
     open: "Mein Konto öffnen",
@@ -355,7 +366,7 @@ function AppPane({ app, on, t, locale }: { app: App; on: boolean; t: Text; local
               {place.note}
             </span>
           )}
-          <span className="flex h-8 items-center gap-1.5 rounded-lg px-3 text-[12px] font-medium" style={{ background: c, color: flat ? "light-dark(#fff, #0b0b0d)" : "#fff" }}>
+          <span className="flex h-8 items-center gap-1.5 rounded-lg px-3 text-[12px] font-medium" style={{ background: c, color: flat ? "light-dark(#fff, #0b0b0d)" : pale(c) ? "#231a02" : "#fff" }}>
             <Share2 className="size-3.5" /> Partager
           </span>
         </div>

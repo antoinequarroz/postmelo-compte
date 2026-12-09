@@ -7,9 +7,9 @@ import { Reveal } from "./reveal";
 
 /** What each app is for, in one word; an app not listed here gives its category from the catalogue. */
 const USE: Record<Locale, Record<string, string>> = {
-  fr: { lamio: "messagerie", cairn: "notes", tickup: "projets", alfred: "agenda", metricove: "réseaux sociaux", nino: "vidéo", maya: "vidéo", orbi: "statistiques" },
-  en: { lamio: "messaging", cairn: "notes", tickup: "projects", alfred: "calendar", metricove: "social media", nino: "video", maya: "video", orbi: "analytics" },
-  de: { lamio: "Chat", cairn: "Notizen", tickup: "Projekte", alfred: "Kalender", metricove: "Social Media", nino: "Video", maya: "Video", orbi: "Statistiken" },
+  fr: { lamio: "messagerie", cairn: "notes", tickup: "projets", alfred: "agenda", metricove: "réseaux sociaux", nino: "vidéo", maya: "vidéo", orbi: "statistiques", stickup: "tableau blanc" },
+  en: { lamio: "messaging", cairn: "notes", tickup: "projects", alfred: "calendar", metricove: "social media", nino: "video", maya: "video", orbi: "analytics", stickup: "whiteboard" },
+  de: { lamio: "Chat", cairn: "Notizen", tickup: "Projekte", alfred: "Kalender", metricove: "Social Media", nino: "Video", maya: "Video", orbi: "Statistiken", stickup: "Whiteboard" },
 };
 
 type N = (id: string) => string;
@@ -23,6 +23,7 @@ const T = {
       nino: (n: N) => `${n("nino")} se pilote depuis le PC, l'iPad ou le Stream Deck.`,
       maya: (n: N) => `${n("maya")} arrive en app desktop pour Windows et macOS.`,
       orbi: (n: N) => `${n("orbi")} s'installe sur iPhone et Mac et t'envoie ses alertes en notification.`,
+      stickup: (n: N) => `${n("stickup")} s'installe sur Mac et iPhone, et ses tableaux se suivent en direct à plusieurs.`,
       yes: "Oui. ",
       none: "Dis-nous sur quels appareils travaille ton équipe, on te dit ce qui est prêt.",
     },
@@ -46,6 +47,7 @@ const T = {
       nino: (n: N) => `${n("nino")} is controlled from a PC, an iPad or a Stream Deck.`,
       maya: (n: N) => `${n("maya")} is coming as a desktop app for Windows and macOS.`,
       orbi: (n: N) => `${n("orbi")} installs on iPhone and Mac and sends its alerts as notifications.`,
+      stickup: (n: N) => `${n("stickup")} installs on Mac and iPhone, and its boards are shared live.`,
       yes: "Yes. ",
       none: "Tell us which devices your team works on, and we'll tell you what is ready.",
     },
@@ -69,6 +71,7 @@ const T = {
       nino: (n: N) => `${n("nino")} steuerst du vom PC, iPad oder Stream Deck aus.`,
       maya: (n: N) => `${n("maya")} kommt als Desktop-App für Windows und macOS.`,
       orbi: (n: N) => `${n("orbi")} lässt sich auf iPhone und Mac installieren und schickt seine Alarme als Mitteilung.`,
+      stickup: (n: N) => `${n("stickup")} lässt sich auf Mac und iPhone installieren, und seine Boards teilst du live.`,
       yes: "Ja. ",
       none: "Sag uns, auf welchen Geräten dein Team arbeitet, und wir sagen dir, was bereit ist.",
     },
@@ -98,9 +101,10 @@ export function Faq({ apps, suite, locale = "fr" }: { apps: (SuiteApp & { catego
     has.has("nino") ? t.devices.nino(name) : null,
     has.has("maya") ? t.devices.maya(name) : null,
     has.has("orbi") ? t.devices.orbi(name) : null,
+    has.has("stickup") ? t.devices.stickup(name) : null,
   ].filter(Boolean);
   // "Oui" only when an app with a Mac or iPhone app is there; the others are other devices.
-  const apple = has.has("lamio") || has.has("cairn") || has.has("alfred") || has.has("orbi");
+  const apple = has.has("lamio") || has.has("cairn") || has.has("alfred") || has.has("orbi") || has.has("stickup");
   const uses = [...new Set(apps.map((a) => USE[locale][a.id] ?? a.category?.toLowerCase()).filter((u): u is string => !!u))];
 
   const items = [
