@@ -55,8 +55,22 @@ export function useReducedMotion(): boolean {
   return useSyncExternalStore(subscribe, snapshot, () => false);
 }
 
+export type MotionPreference = "system" | "reduce" | "full";
+
+/** Le choix fait dans Réglages (pas l'état effectif : voir useReducedMotion). */
+export function useMotionPreference(): MotionPreference {
+  return useSyncExternalStore(
+    subscribe,
+    () => {
+      const m = document.documentElement.dataset.motion;
+      return m === "reduce" || m === "full" ? m : "system";
+    },
+    () => "system",
+  );
+}
+
 /** Réglage Animations : "system" | "reduce" | "full", stocké comme le thème. */
-export function setMotionPreference(pref: "system" | "reduce" | "full") {
+export function setMotionPreference(pref: MotionPreference) {
   if (pref === "system") delete document.documentElement.dataset.motion;
   else document.documentElement.dataset.motion = pref;
   try {

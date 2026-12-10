@@ -1,4 +1,4 @@
-import { Activity, Box, CalendarClock, Clapperboard, KanbanSquare, Megaphone, MessagesSquare, PenLine, Radio, StickyNote, Vault, type LucideIcon } from "lucide-react";
+import { Activity, Box, CalendarClock, Clapperboard, SquareKanban, Megaphone, MessagesSquare, Pencil, Radio, StickyNote, Vault, type LucideIcon } from "lucide-react";
 import { BrandIcon } from "@/components/logo";
 import { cn } from "@/lib/utils";
 
@@ -8,10 +8,10 @@ const PICTOS: Record<string, string> = { lamio: "lamio", cairn: "cairn", tickup:
 const ICONS: Record<string, LucideIcon> = {
   lamio: MessagesSquare,
   cairn: Vault,
-  tickup: KanbanSquare,
+  tickup: SquareKanban,
   alfred: CalendarClock,
   metricove: Megaphone,
-  "postmelo-studio": PenLine,
+  "postmelo-studio": Pencil,
   nino: Clapperboard,
   maya: Radio,
   orbi: Activity,

@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircle2, KanbanSquare, MousePointer2, Plus, StickyNote } from "lucide-react";
+import { CircleCheck, SquareKanban, MousePointer2, Plus, StickyNote } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -149,7 +149,7 @@ export function StickUpDemo({ color, locale = "fr" }: { color: string; locale?: 
                     {n.text}
                     {n.ticket && (
                       <span className="demo-pop absolute -bottom-2 right-1.5 flex items-center gap-1 rounded-full bg-[#121214] px-1.5 py-0.5 font-mono text-[9px] font-semibold text-white">
-                        <KanbanSquare className="size-2.5" /> {n.ticket}
+                        <SquareKanban className="size-2.5" /> {n.ticket}
                       </span>
                     )}
                   </button>
@@ -188,14 +188,14 @@ export function StickUpDemo({ color, locale = "fr" }: { color: string; locale?: 
             className="press absolute bottom-3 right-3 flex items-center gap-1.5 rounded-xl px-3 py-2 text-[11.5px] font-medium shadow-lg transition-opacity disabled:opacity-50"
             style={{ background: color, color: "#231a02" }}
           >
-            <KanbanSquare className="size-3.5" /> {t.tickets(selected.length)}
+            <SquareKanban className="size-3.5" /> {t.tickets(selected.length)}
           </button>
         </div>
       </div>
 
       {toast > 0 && (
         <div className="demo-pop absolute right-4 top-16 z-30 flex items-center gap-2 rounded-xl border border-[color:var(--edge-12)] bg-raised px-3 py-2 shadow-2xl">
-          <CheckCircle2 className="size-4 shrink-0" style={{ color }} />
+          <CircleCheck className="size-4 shrink-0" style={{ color }} />
           <span>
             <span className="block font-medium">{t.toast(toast)}</span>
             <span className="text-[10.5px] text-ink-3">{t.toastText}</span>

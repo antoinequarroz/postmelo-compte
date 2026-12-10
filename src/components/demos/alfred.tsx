@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarCheck, CheckCircle2, Clock } from "lucide-react";
+import { CalendarCheck, CircleCheck, Clock } from "lucide-react";
 import { useRef, useState } from "react";
 import { soft } from "@/components/landing/mocks";
 import type { Locale } from "@/lib/i18n";
@@ -196,7 +196,7 @@ export function AlfredDemo({ color, locale = "fr" }: { color: string; locale?: L
 
       {toast && (
         <div key={toast} className="demo-pop absolute left-4 top-4 z-30 flex items-center gap-2 rounded-xl border border-[color:var(--edge-12)] bg-raised px-3 py-2 shadow-2xl sm:left-auto sm:right-[250px]">
-          <CheckCircle2 className="size-4 shrink-0" style={{ color }} />
+          <CircleCheck className="size-4 shrink-0" style={{ color }} />
           <span>
             <span className="block font-medium">{t.confirmed}</span>
             <span className="text-[10.5px] text-ink-3">{toast}</span>

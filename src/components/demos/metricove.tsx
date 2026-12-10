@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarClock, CheckCircle2, Heart, MessageCircle, Sparkles } from "lucide-react";
+import { CalendarClock, CircleCheck, Heart, MessageCircle, Sparkles } from "lucide-react";
 import { useRef, useState } from "react";
 import { soft } from "@/components/landing/mocks";
 import type { Locale } from "@/lib/i18n";
@@ -264,7 +264,7 @@ export function MetricoveDemo({ color, locale = "fr" }: { color: string; locale?
 
       {toast && (
         <div key={toast} className="demo-pop absolute right-4 top-4 z-30 flex items-center gap-2 rounded-xl border border-[color:var(--edge-12)] bg-raised px-3 py-2 shadow-2xl">
-          <CheckCircle2 className="size-4 shrink-0" style={{ color }} />
+          <CircleCheck className="size-4 shrink-0" style={{ color }} />
           <span className="font-medium">{toast}</span>
         </div>
       )}

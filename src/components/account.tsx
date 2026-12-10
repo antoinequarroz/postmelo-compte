@@ -10,6 +10,7 @@ import { Logo } from "@/components/logo";
 import { Avatar, Button, Card, Field, inputClass, Modal } from "@/components/ui";
 import { authClient, message } from "@/lib/auth-client";
 import { APP_NAME } from "@/lib/brand";
+import { type MotionPreference, setMotionPreference, switchTheme, useMotionPreference } from "@/lib/motion";
 import { setTheme, type Theme, useTheme } from "@/lib/theme";
 import { cn, dateTime, MIN_PASSWORD } from "@/lib/utils";
 
@@ -484,8 +485,15 @@ const THEMES: { value: Theme; label: string; Icon: typeof Sun }[] = [
   { value: "dark", label: "Sombre", Icon: Moon },
 ];
 
+const MOTIONS: { value: MotionPreference; label: string }[] = [
+  { value: "system", label: "Comme le système" },
+  { value: "reduce", label: "Réduites" },
+  { value: "full", label: "Complètes" },
+];
+
 function Appearance() {
   const theme = useTheme();
+  const motion = useMotionPreference();
   return (
     <Card className="flex flex-col gap-3">
       <Title>Apparence</Title>
@@ -493,7 +501,7 @@ function Appearance() {
         {THEMES.map(({ value, label, Icon }) => (
           <button
             key={value}
-            onClick={() => setTheme(value)}
+            onClick={() => switchTheme(() => setTheme(value))}
             className={cn("press flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border text-[13px]", theme === value ? "border-accent/60 bg-accent-soft text-ink" : "border-line-strong text-ink-2 hover:bg-surface-2")}
           >
             <Icon className="size-4" />
@@ -502,6 +510,23 @@ function Appearance() {
           </button>
         ))}
       </div>
+      <p className="mt-1 text-[12px] font-medium text-ink-2" id="motion-label">
+        Animations
+      </p>
+      <div className="flex gap-2" role="group" aria-labelledby="motion-label">
+        {MOTIONS.map(({ value, label }) => (
+          <button
+            key={value}
+            aria-pressed={motion === value}
+            onClick={() => setMotionPreference(value)}
+            className={cn("press flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border text-[13px]", motion === value ? "border-accent/60 bg-accent-soft text-ink" : "border-line-strong text-ink-2 hover:bg-surface-2")}
+          >
+            {label}
+            {motion === value && <Check className="size-3.5 text-accent" />}
+          </button>
+        ))}
+      </div>
+      <p className="text-[12px] text-ink-3">« Réduites » remplace les déplacements par des fondus courts et arrête ce qui tourne en boucle.</p>
     </Card>
   );
 }
