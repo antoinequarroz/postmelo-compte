@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Send } from "lucide-react";
+import { Check, SendHorizontal } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button, Field, inputClass } from "@/components/ui";
 import type { Locale } from "@/lib/i18n";
@@ -87,7 +87,7 @@ export function ContactForm({ products, product = "", locale = "fr" }: { product
       <input type="text" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={set("website")} className="hidden" aria-hidden />
       {error && <p className="text-[13px] text-danger">{error}</p>}
       <Button variant="primary" className="h-11 self-start rounded-xl px-5 text-[14.5px]" disabled={busy}>
-        <Send className="size-4" />
+        <SendHorizontal className="size-4" />
         {busy ? t.sending : t.send}
       </Button>
     </form>

@@ -1,4 +1,4 @@
-import { Camera, CheckCircle2, Eye, FileText, Hash, Image as ImageIcon, Lock, Mic, MonitorPlay, MousePointer2, Plus, Radio, Search, Sparkles } from "lucide-react";
+import { Camera, CircleCheck, Eye, FileText, Hash, Image as ImageIcon, Lock, Mic, MonitorPlay, MousePointer2, Plus, Radio, Search, Sparkles } from "lucide-react";
 import type { Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -325,7 +325,7 @@ function Alfred({ color, on, chrome, t: all }: MockProps) {
           ))}
         </div>
         <div className="msg absolute bottom-4 right-4 flex items-center gap-2 rounded-xl border border-[color:var(--edge-12)] bg-raised px-3 py-2 shadow-2xl" style={{ animationDelay: "1500ms" }}>
-          <CheckCircle2 className="size-4" style={{ color }} />
+          <CircleCheck className="size-4" style={{ color }} />
           <span>
             <span className="block font-medium">{text.confirmed}</span>
             <span className="text-[10.5px] text-ink-3">{text.confirmedWhen}</span>
@@ -530,7 +530,7 @@ function Orbi({ color, on, chrome, t: all }: MockProps) {
           <p className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-ink-3">
             {t.errors}
             <span className="ml-auto flex items-center gap-1 normal-case tracking-normal text-[var(--ok-text)]">
-              <CheckCircle2 className="size-3" /> {t.ok}
+              <CircleCheck className="size-3" /> {t.ok}
             </span>
           </p>
           {t.errorList.map((e, i) => (
@@ -570,7 +570,7 @@ function StickUp({ color, on, chrome, t: all }: MockProps) {
                   {n}
                   {c === 2 && (
                     <span className="absolute -bottom-1.5 right-1.5 flex items-center gap-0.5 rounded-full bg-[#121214] px-1.5 py-px text-[8.5px] font-semibold text-white">
-                      <CheckCircle2 className="size-2.5" /> {t.ticket}
+                      <CircleCheck className="size-2.5" /> {t.ticket}
                     </span>
                   )}
                 </div>

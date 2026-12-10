@@ -1,6 +1,6 @@
 "use client";
 
-import { Camera, Mic, Radio, Wand2 } from "lucide-react";
+import { Camera, Mic, Radio, WandSparkles } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Shot, soft } from "@/components/landing/mocks";
 import type { Locale } from "@/lib/i18n";
@@ -180,7 +180,7 @@ export function NinoDemo({ color, locale = "fr" }: { color: string; locale?: Loc
             ))}
           </div>
           <button type="button" data-demo="auto" onClick={() => setAuto((a) => !a)} aria-pressed={auto} className="flex items-center gap-2 rounded-lg border border-[color:var(--edge-10)] px-2.5 py-2 text-left">
-            <Wand2 className="size-3.5 shrink-0" style={{ color }} />
+            <WandSparkles className="size-3.5 shrink-0" style={{ color }} />
             <span className="flex-1">{t.autoDirect}</span>
             <span className="relative h-4 w-7 rounded-full transition-colors" style={{ background: auto ? color : "var(--edge-14)" }}>
               <span className={cn("absolute top-0.5 size-3 rounded-full bg-white shadow transition-transform", auto ? "translate-x-3.5" : "translate-x-0.5")} />

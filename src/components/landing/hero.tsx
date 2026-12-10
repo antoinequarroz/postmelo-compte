@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Bell, Check, ChevronDown, Command, Fingerprint, Home, LayoutGrid, Lock, Plus, Search, Settings, Share2, Users } from "lucide-react";
+import { ArrowRight, Bell, Check, ChevronDown, Command, Fingerprint, House, LayoutGrid, Lock, Plus, Search, Settings, Share, Users } from "lucide-react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SuiteLogo } from "@/components/logo";
 import { ProductGlyph, ProductIcon } from "@/components/product-icon";
@@ -367,7 +367,7 @@ function AppPane({ app, on, t, locale }: { app: App; on: boolean; t: Text; local
             </span>
           )}
           <span className="flex h-8 items-center gap-1.5 rounded-lg px-3 text-[12px] font-medium" style={{ background: c, color: flat ? "light-dark(#fff, #0b0b0d)" : pale(c) ? "#231a02" : "#fff" }}>
-            <Share2 className="size-3.5" /> Partager
+            <Share className="size-3.5" /> Partager
           </span>
         </div>
       </div>
@@ -437,7 +437,7 @@ function Hub({ apps, active, onPick, t, locale }: { apps: App[]; active: number;
           </div>
           <nav className="mt-3 flex flex-col gap-0.5 text-ink-2 max-sm:mt-4">
             {[
-              { i: Home, label: t.nav[0], home: true },
+              { i: House, label: t.nav[0], home: true },
               { i: Bell, label: t.nav[1], n: "5" },
               { i: Users, label: t.nav[2] },
               { i: LayoutGrid, label: t.nav[3] },
@@ -777,13 +777,13 @@ export function Hero({ apps, suite, signedIn, locale = "fr", account = "" }: { a
                 {on ? (
                   n === 0 ? (
                     <span className="flex size-7 items-center justify-center rounded-full bg-accent-soft text-accent">
-                      <Home className="size-3.5" strokeWidth={1.8} />
+                      <House className="size-3.5" strokeWidth={1.8} />
                     </span>
                   ) : (
                     <ProductIcon id={x.id} color={neutral(x.color) ? "#8d8a83" : ink(x.color)} size="sm" className="rounded-full!" />
                   )
                 ) : n === 0 ? (
-                  <Home className="size-4" strokeWidth={1.8} />
+                  <House className="size-4" strokeWidth={1.8} />
                 ) : (
                   <ProductGlyph id={x.id} />
                 )}

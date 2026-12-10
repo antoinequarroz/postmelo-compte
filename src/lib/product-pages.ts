@@ -18,7 +18,7 @@ import {
   Globe,
   Hash,
   Import,
-  KanbanSquare,
+  SquareKanban,
   KeyRound,
   Laptop,
   Layers,
@@ -37,13 +37,13 @@ import {
   Repeat,
   ScanFace,
   Search,
-  Send,
+  SendHorizontal,
   ShieldCheck,
   Smartphone,
   Sparkles,
   StickyNote,
   Users,
-  Wand2,
+  WandSparkles,
 } from "lucide-react";
 import type { Locale } from "./i18n";
 
@@ -73,13 +73,13 @@ type PageText = Omit<ProductPage, "features" | "platforms"> & { features: { titl
 const ICONS: Record<string, LucideIcon[]> = {
   lamio: [Hash, MessagesSquare, Paperclip, BellRing, Search, Smartphone],
   cairn: [NotebookPen, Import, KeyRound, Sparkles, ScanFace, Search],
-  tickup: [KanbanSquare, Repeat, CalendarRange, MapIcon, GitBranch, Import],
+  tickup: [SquareKanban, Repeat, CalendarRange, MapIcon, GitBranch, Import],
   alfred: [CalendarDays, Cloud, Globe, Mail, CalendarClock, Users],
-  metricove: [Wand2, Layers, AtSign, Send, Film, CalendarDays],
-  nino: [MonitorPlay, Wand2, Users, Radio, FileDown, Camera],
+  metricove: [WandSparkles, Layers, AtSign, SendHorizontal, Film, CalendarDays],
+  nino: [MonitorPlay, WandSparkles, Users, Radio, FileDown, Camera],
   maya: [Layers, MonitorPlay, Clapperboard, Radio, Plug, Laptop],
   orbi: [Bug, Activity, ChartLine, CreditCard, BellRing, ShieldCheck],
-  stickup: [StickyNote, MousePointer2, LayoutTemplate, KanbanSquare, Bot, FileDown],
+  stickup: [StickyNote, MousePointer2, LayoutTemplate, SquareKanban, Bot, FileDown],
 };
 
 const PLATFORMS: Record<string, string> = {

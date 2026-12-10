@@ -16,7 +16,7 @@ import {
   EyeOff, FileText, Fingerprint, Folder, Globe, GripVertical, History, House, Image, Inbox, Info, KeyRound,
   Languages, LayoutDashboard, LayoutGrid, Link, ListFilter, LoaderCircle, Lock, LockOpen, LogOut, Mail,
   Maximize2, Megaphone, Menu, MessageSquare, MessagesSquare, Mic, Minimize2, Monitor, Moon, PanelLeft,
-  Paperclip, Pause, Pencil, Phone, Pin, Play, Plus, Radio, Redo2, RefreshCw, Search, SendHorizontal, Settings,
+  Paperclip, Pause, Pencil, PenTool, Phone, Pin, Play, Plus, Radio, Redo2, RefreshCw, Search, SendHorizontal, Settings,
   Share, ShieldCheck, Smartphone, Sparkles, SquareKanban, Star, StickyNote, Sun, Tag, Trash2, TriangleAlert,
   Undo2, Upload, UserRound, UsersRound, Vault, Video, X,
   type LucideIcon,
@@ -130,6 +130,7 @@ export const productGlyphs = {
   nino: Clapperboard,
   maya: Radio,
   orbi: Activity,
+  devsign: PenTool,
 } satisfies Record<string, LucideIcon>;
 
 export type IconName = keyof typeof icons;
