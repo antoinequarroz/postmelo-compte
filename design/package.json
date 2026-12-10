@@ -1,0 +1,34 @@
+{
+  "name": "postmelo-design",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Storybook de la suite PostMelo : tokens et composants lus dans le hub (../src).",
+  "type": "module",
+  "scripts": {
+    "dev": "storybook dev -p 6006",
+    "build": "storybook build -o dist",
+    "check": "node checks/contrast.mjs",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "devDependencies": {
+    "@fontsource-variable/geist": "5.3.1",
+    "@fontsource-variable/geist-mono": "5.3.1",
+    "@fontsource/instrument-serif": "5.3.1",
+    "@storybook/addon-a11y": "11.0.3",
+    "@storybook/addon-docs": "11.0.3",
+    "@storybook/react-vite": "11.0.3",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.77.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sonner": "^2.0.8",
+    "storybook": "11.0.3",
+    "tailwindcss": "4.3.5",
+    "typescript": "^6.0.3",
+    "vite": "^8.0.0"
+  },
+  "packageManager": "pnpm@12.16.1"
+}

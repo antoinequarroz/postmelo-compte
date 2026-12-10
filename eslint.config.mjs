@@ -15,5 +15,5 @@ export default defineConfig([
       "react-hooks/purity": "warn",
     },
   },
-  globalIgnores(["node_modules/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "video/**"]),
+  globalIgnores(["node_modules/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "video/**", "design/**"]),
 ]);

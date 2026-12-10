@@ -1,0 +1,45 @@
+/* The hub's tokens, exactly as the apps load them. Nothing is redefined here. */
+@import "../../src/app/globals.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
+
+@source "../stories";
+@source "../src";
+@source "../../src/components";
+
+/* In the apps, next/font sets these three variables. */
+:root {
+  --font-geist-sans: "Geist Variable";
+  --font-geist-mono: "Geist Mono Variable";
+  --font-display-serif: "Instrument Serif";
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+/* Docs pages follow the chosen theme too. */
+.sb-show-main,
+.docs-story,
+.sbdocs-wrapper {
+  background: var(--bg) !important;
+}
+.sbdocs-wrapper .sbdocs-content {
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+.sbdocs-wrapper :is(h1, h2, h3).sbdocs {
+  font-family: var(--font-display);
+  font-weight: 400;
+  color: var(--ink);
+  border-color: var(--line);
+}
+.sbdocs-wrapper :is(p, li, td, th).sbdocs {
+  color: var(--ink-2);
+}
+.sbdocs-wrapper .docblock-argstable,
+.sbdocs-wrapper .docs-story {
+  border-color: var(--line-strong) !important;
+}

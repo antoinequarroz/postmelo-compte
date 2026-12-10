@@ -1,0 +1,40 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Bienvenue" />
+
+# Design system PostMelo
+
+Le catalogue vivant de la suite : Lamio, Cairn, TickUp, StickUp, Alfred, Metricove, Nino Studio, Maya Studio, Orbi et le hub.
+
+**La règle d'or : tout est identique d'un logiciel à l'autre, sauf la couleur d'accent.**
+
+## Comment s'en servir
+
+- En haut, le menu **Thème** passe de jour à nuit (ou suit le système). Chaque écran doit être bon dans les deux.
+- Le menu **Logiciel** applique l'accent d'une app à toute la page : on voit tout de suite un bouton Cairn, un badge Orbi ou une barre latérale StickUp.
+- L'onglet **Accessibility** vérifie les contrastes et les libellés de chaque histoire.
+- La page **Fondations › Couleurs** calcule en direct le contraste de chaque token : rouge veut dire qu'il faut corriger la charte ou le code.
+
+## D'où viennent les composants
+
+Rien n'est recopié ici. Le Storybook lit directement le code du hub (`postmelo-compte`) :
+
+| Quoi | Fichier source |
+| --- | --- |
+| Tokens jour et nuit | `src/app/globals.css` |
+| Button, Field, Kbd, PageHeader, Card, Avatar, Modal | `src/components/ui.tsx` |
+| Badge, Empty, selectClass | `src/components/crm/kit.tsx` |
+| Stat, Bar, Panel | `src/components/crm/stat.tsx` |
+| Pictos des produits | `src/components/product-icon.tsx`, `public/_compte/brand/` |
+| Accents de chaque logiciel | `design/src/accents.ts` |
+
+Si un composant change dans le hub, il change ici au prochain build. Un logiciel de la suite recopie `globals.css` et `ui.tsx` du hub, puis ne change que ses trois lignes d'accent (voir le kit « nouveau logiciel » de la charte).
+
+## Ajouter ou modifier
+
+1. Modifier le composant dans `src/components/` du hub (jamais dans une app seule).
+2. Ajouter ou mettre à jour son histoire dans `design/stories/`.
+3. Vérifier en jour, en nuit et avec au moins deux accents.
+4. Reporter le changement dans les apps de la suite.
+
+Lancer en local : `pnpm install` à la racine, puis `cd design && pnpm install && pnpm dev`.

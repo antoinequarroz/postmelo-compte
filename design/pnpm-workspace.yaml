@@ -1,0 +1,5 @@
+allowBuilds:
+  esbuild: true
+
+# Same rule as CI: a release must be one day old before it is installed.
+minimumReleaseAge: 1440
