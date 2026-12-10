@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check } from "lucide-react";
+import { Icon } from "@/components/icons";
 import { useRef, useState } from "react";
 import { ProductIcon } from "@/components/product-icon";
 import { localePath, type Locale } from "@/lib/i18n";
@@ -51,7 +51,7 @@ function Copy({ a, n, total, locale }: { a: StoryApp; n: number; total: number; 
         {a.points.map((p) => (
           <li key={p} className="flex items-start gap-3 text-[14.5px] leading-snug text-ink-2">
             <span className="mt-0.5 flex size-[18px] shrink-0 items-center justify-center rounded-full" style={{ background: `color-mix(in oklab, ${c} 22%, transparent)` }}>
-              <Check className="size-2.5" strokeWidth={3} style={{ color: readable(c) }} />
+              <Icon name="confirm" className="size-2.5" strokeWidth={3} style={{ color: readable(c) }} />
             </span>
             {p}
           </li>
@@ -60,7 +60,7 @@ function Copy({ a, n, total, locale }: { a: StoryApp; n: number; total: number; 
       <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
         <a href={localePath(locale, `/${a.id}`)} className="group inline-flex items-center gap-2 text-[14px] font-medium" style={{ color: readable(c) }}>
           {T[locale].discover(a.name)}
-          <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+          <Icon name="next" className="transition-transform duration-300 group-hover:translate-x-1" />
         </a>
         <a href="#contact" data-product={a.id} className="text-[14px] text-ink-3 hover:text-ink">
           {a.status === "bientot" ? T[locale].notify : T[locale].try(a.name)}

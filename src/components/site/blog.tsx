@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Rss } from "lucide-react";
+import { Icon } from "@/components/icons";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Reveal } from "@/components/landing/reveal";
@@ -73,7 +73,7 @@ export function BlogIndex({ locale }: { locale: Locale }) {
     <SitePage locale={locale} languages={languages}>
       <Header kicker={t.eyebrow} title={t.title} intro={t.intro}>
         <a href={localePath(locale, "/blog/rss.xml")} className="mt-6 inline-flex items-center gap-1.5 text-[13px] text-ink-3 hover:text-ink">
-          <Rss className="size-3.5" /> RSS
+          <Icon name="rss" size="xs" /> RSS
         </a>
       </Header>
       <div className="mx-auto max-w-[1160px] px-4 pb-28 sm:px-6">
@@ -88,7 +88,7 @@ export function BlogIndex({ locale }: { locale: Locale }) {
                 <h2 className="relative mt-5 max-w-[820px] text-balance font-display text-[clamp(36px,4.6vw,64px)] leading-[0.95]">{first.title}</h2>
                 <p className="relative mt-5 max-w-[640px] text-[16.5px] leading-relaxed text-ink-2">{first.excerpt || plainText(first.body, 260)}</p>
                 <span className="relative mt-8 inline-flex items-center gap-2 text-[14px] font-medium text-accent">
-                  {t.read} <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+                  {t.read} <Icon name="next" className="transition-transform duration-300 group-hover:translate-x-1" />
                 </span>
               </a>
             </Reveal>
@@ -101,7 +101,7 @@ export function BlogIndex({ locale }: { locale: Locale }) {
                       <h2 className="mt-4 text-balance font-display text-[30px] leading-[1]">{p.title}</h2>
                       <p className="mt-3 text-[14.5px] leading-relaxed text-ink-3">{p.excerpt || plainText(p.body)}</p>
                       <span className="mt-auto inline-flex items-center gap-2 pt-6 text-[13.5px] font-medium text-ink-2 group-hover:text-accent">
-                        {t.read} <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+                        {t.read} <Icon name="next" className="transition-transform duration-300 group-hover:translate-x-1" />
                       </span>
                     </a>
                   </Reveal>
@@ -156,7 +156,7 @@ export function BlogPost({ locale, slug }: { locale: Locale; slug: string }) {
       <article className="mx-auto max-w-[760px] px-4 pb-24 pt-32 sm:px-6 sm:pt-36">
         <Reveal>
           <a href={localePath(locale, "/blog")} className="inline-flex items-center gap-1.5 text-[13px] text-ink-3 hover:text-ink">
-            <ArrowLeft className="size-4" /> {t.all}
+            <Icon name="back" /> {t.all}
           </a>
           <div className="mt-8">
             <PostMeta post={post} locale={locale} />
@@ -192,7 +192,7 @@ export function BlogPost({ locale, slug }: { locale: Locale; slug: string }) {
           <p className="relative font-display text-[36px] leading-none">{t.next}</p>
           <p className="relative mt-3 max-w-[460px] text-[15px] leading-relaxed text-ink-2">{t.nextText}</p>
           <a href={`${localePath(locale, "/")}#contact`} className="relative mt-6 inline-flex h-11 items-center gap-2 rounded-full bg-accent px-5 text-[14.5px] font-medium text-accent-ink hover:brightness-[1.06]">
-            {t.cta} <ArrowRight className="size-4" />
+            {t.cta} <Icon name="next" />
           </a>
         </Reveal>
       </article>
@@ -247,7 +247,7 @@ export function Changelog({ locale, app }: { locale: Locale; app?: string }) {
               </a>
             ))}
             <a href={localePath(locale, "/changelog/rss.xml")} className="ml-auto inline-flex items-center gap-1.5 text-[13px] text-ink-3 hover:text-ink">
-              <Rss className="size-3.5" /> {t.rss}
+              <Icon name="rss" size="xs" /> {t.rss}
             </a>
           </nav>
         )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { Icon } from "@/components/icons";
 import { useState } from "react";
 import { LiveDemo } from "@/components/demos";
 import { ProductIcon } from "@/components/product-icon";
@@ -111,7 +111,7 @@ export function Demos({ apps, locale = "fr" }: { apps: DemoApp[]; locale?: Local
             <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
               <a href={localePath(locale, `/${a.id}`)} className="group inline-flex items-center gap-2 text-[14px] font-medium" style={{ color: readable(c) }}>
                 {t.discover(a.name)}
-                <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+                <Icon name="next" className="transition-transform duration-300 group-hover:translate-x-1" />
               </a>
               <a href="#contact" data-product={a.id} className="text-[14px] text-ink-3 hover:text-ink">
                 {a.status === "bientot" ? t.notify : t.ask}

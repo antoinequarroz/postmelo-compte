@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Copy, Mail, Plus, Trash2 } from "lucide-react";
+import { Icon } from "@/components/icons";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { type Me, Title } from "@/components/account";
@@ -65,11 +65,11 @@ export function Admin({ me }: { me: Me }) {
           <Title hint="Tu invites les personnes, ou tu crées leur compte toi-même, et tu choisis les outils ouverts à chacun. Les administrateurs ont accès à tout.">Personnes et accès</Title>
         </div>
         <Button variant="primary" onClick={() => setInviting(true)}>
-          <Mail className="size-4" />
+          <Icon name="mail" />
           Inviter
         </Button>
         <Button onClick={() => setAdding(true)}>
-          <Plus className="size-4" />
+          <Icon name="add" />
           Créer
         </Button>
       </div>
@@ -80,7 +80,7 @@ export function Admin({ me }: { me: Me }) {
           <ul className="flex flex-col divide-y divide-line rounded-lg border border-dashed border-line">
             {invites.map((i) => (
               <li key={i.id} className="flex items-center gap-3 px-3 py-2.5">
-                <Mail className="size-4 shrink-0 text-ink-3" />
+                <Icon name="mail" className="shrink-0 text-ink-3" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13.5px]">{i.name ? `${i.name} · ${i.email}` : i.email}</span>
                   <span className="block text-[12px] text-ink-3">Valable jusqu&apos;au {dateTime(new Date(i.expiresAt))}</span>
@@ -210,11 +210,11 @@ function InvitePerson({ onClose }: { onClose: () => void }) {
           <input readOnly value={made.link} onFocus={(e) => e.currentTarget.select()} className={`${inputClass} font-mono text-[12px]`} />
           <div className="flex flex-wrap gap-2">
             <Button variant="primary" onClick={copy}>
-              {copied ? <Check className="size-4" /> : <Copy className="size-4" />}
+              {copied ? <Icon name="confirm" /> : <Icon name="copy" />}
               {copied ? "Copié" : "Copier le lien"}
             </Button>
             <a href={mail} className="press inline-flex h-9 items-center gap-2 rounded-full border border-line-strong px-4 text-[13px] font-medium hover:bg-[var(--glass-05)]">
-              <Mail className="size-4" />
+              <Icon name="mail" />
               Écrire l&apos;e-mail
             </a>
           </div>
@@ -338,7 +338,7 @@ function ManagePerson({ person, onClose, onDone }: { person: Person; onClose: ()
             Déconnecter ses appareils
           </Button>
           <Button variant="danger" disabled={busy} onClick={() => window.confirm(`Supprimer le compte de ${person.name} ? Cette personne ne pourra plus entrer dans aucun outil.`) && act(() => authClient.admin.removeUser({ userId: person.id }), "Compte supprimé")}>
-            <Trash2 className="size-3.5" />
+            <Icon name="delete" size="xs" />
             Supprimer le compte
           </Button>
         </div>

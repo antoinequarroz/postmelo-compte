@@ -1,6 +1,6 @@
 "use client";
 
-import { KeyRound } from "lucide-react";
+import { Icon } from "@/components/icons";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/logo";
 import { Button, inputClass } from "@/components/ui";
@@ -131,7 +131,7 @@ export default function LoginPage() {
 
         {step === "password" && passkeys && (
           <Button type="button" className="mt-2 w-full" disabled={busy} onClick={() => run(() => authClient.signIn.passkey())}>
-            <KeyRound className="size-4" />
+            <Icon name="key" />
             Utiliser une clé d&apos;accès
           </Button>
         )}

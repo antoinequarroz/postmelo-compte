@@ -1,4 +1,4 @@
-import { Check, X } from "lucide-react";
+import { Icon } from "@/components/icons";
 import type { Locale } from "@/lib/i18n";
 import { Reveal } from "./reveal";
 
@@ -48,7 +48,7 @@ export function BeforeAfter({ locale = "fr" }: { locale?: Locale }) {
             {t.before.map((t) => (
               <li key={t} className="flex items-start gap-3 text-[16px] text-ink-3 line-through decoration-wash/20">
                 <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-wash/[0.06]">
-                  <X className="size-3" />
+                  <Icon name="close" className="size-3" />
                 </span>
                 {t}
               </li>
@@ -62,7 +62,7 @@ export function BeforeAfter({ locale = "fr" }: { locale?: Locale }) {
             {t.after.map((t) => (
               <li key={t} className="flex items-start gap-3 text-[16px] text-ink">
                 <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-accent text-accent-ink">
-                  <Check className="size-3" strokeWidth={3} />
+                  <Icon name="confirm" className="size-3" strokeWidth={3} />
                 </span>
                 {t}
               </li>

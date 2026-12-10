@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Check, Copy, KeyRound, Laptop, LogOut, Monitor, Moon, ShieldCheck, Smartphone, Sun, Trash2 } from "lucide-react";
+import { Icon, type IconName } from "@/components/icons";
 import QRCode from "qrcode";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -40,7 +40,7 @@ export function Account({ me, sessionToken, tools, subscription, welcome = false
           <p className="mt-1 truncate text-[13px] text-ink-3">{me.email}</p>
         </div>
         <Button variant="ghost" onClick={signOut}>
-          <LogOut className="size-4" />
+          <Icon name="logout" />
           <span className="max-sm:hidden">Se déconnecter</span>
         </Button>
       </header>
@@ -67,7 +67,7 @@ function AdminLocked() {
   return (
     <Card role="status" className="flex flex-col gap-3 border-warn/60">
       <div className="flex items-start gap-3">
-        <ShieldCheck className="mt-0.5 size-5 shrink-0 text-warn" />
+        <Icon name="secure" size="lg" className="mt-0.5 shrink-0 text-warn" />
         <Title hint="Ton compte a le rôle admin : il ouvre le CRM, les comptes et l'accès aux outils de toute la suite. Un mot de passe seul ne suffit plus. Active la double authentification ci-dessous, puis ouvre l'admin.">
           L&apos;admin est verrouillé
         </Title>
@@ -75,7 +75,7 @@ function AdminLocked() {
       <div>
         <Button variant="secondary" onClick={() => (window.location.href = "/admin")}>
           J&apos;ai activé la double authentification, ouvrir l&apos;admin
-          <ArrowUpRight className="size-4" />
+          <Icon name="external" />
         </Button>
       </div>
     </Card>
@@ -91,14 +91,14 @@ function AdminExpired() {
   return (
     <Card role="status" className="flex flex-col gap-3 border-warn/60">
       <div className="flex items-start gap-3">
-        <ShieldCheck className="mt-0.5 size-5 shrink-0 text-warn" />
+        <Icon name="secure" size="lg" className="mt-0.5 shrink-0 text-warn" />
         <Title hint="Pour protéger le CRM et les comptes, l'admin demande une connexion de moins de 12 heures. Tes outils restent ouverts ; seul l'admin attend que tu te reconnectes.">
           Reconnecte-toi pour ouvrir l&apos;admin
         </Title>
       </div>
       <div>
         <Button variant="secondary" onClick={again}>
-          <LogOut className="size-4" />
+          <Icon name="logout" />
           Me reconnecter
         </Button>
       </div>
@@ -124,7 +124,7 @@ function Tools({ tools }: { tools: ToolInfo[] }) {
                   <span className="block text-[13.5px] font-medium">{t.name}</span>
                   <span className="block truncate text-[12px] text-ink-3">{t.allowed ? t.description : "Pas ouvert à ton compte"}</span>
                 </span>
-                {t.allowed && <ArrowUpRight className="size-4 text-ink-3" />}
+                {t.allowed && <Icon name="external" className="text-ink-3" />}
               </a>
             </li>
           ))}
@@ -208,7 +208,7 @@ function BackupCodes({ codes }: { codes: string[] }) {
         ))}
       </ul>
       <Button className="self-start" onClick={copy}>
-        <Copy className="size-4" />
+        <Icon name="copy" />
         Copier
       </Button>
     </div>
@@ -292,7 +292,7 @@ function TwoFactor({ enabled: initial }: { enabled: boolean }) {
       <Title hint="En plus du mot de passe, un code à six chiffres donné par une application (1Password, Google Authenticator, Apple Mots de passe…).">Double authentification</Title>
       <div className="flex flex-wrap items-center gap-2">
         <span className={cn("inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-medium", enabled ? "bg-accent-soft text-accent" : "bg-ink/5 text-ink-2")}>
-          {enabled && <ShieldCheck className="size-3.5" />}
+          {enabled && <Icon name="secure" size="xs" />}
           {enabled ? "Activée" : "Désactivée"}
         </span>
         <span className="flex-1" />
@@ -386,13 +386,13 @@ function Passkeys({ welcome = false }: { welcome?: boolean }) {
         <ul className="flex flex-col divide-y divide-line rounded-lg border border-line">
           {list.map((p) => (
             <li key={p.id} className="flex items-center gap-3 px-3 py-2.5">
-              <KeyRound className="size-4 text-ink-3" />
+              <Icon name="key" className="text-ink-3" />
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-[13.5px]">{p.name || "Clé d'accès"}</span>
                 <span className="block text-[12px] text-ink-3">Ajoutée le {dateTime(p.createdAt)}</span>
               </span>
               <Button size="sm" variant="ghost" aria-label="Retirer cette clé" onClick={() => remove(p.id)}>
-                <Trash2 className="size-3.5" />
+                <Icon name="delete" size="xs" />
               </Button>
             </li>
           ))}
@@ -400,7 +400,7 @@ function Passkeys({ welcome = false }: { welcome?: boolean }) {
       )}
       {supported ? (
         <Button className="self-start" variant={welcome && !list?.length ? "primary" : undefined} disabled={busy} onClick={add}>
-          <KeyRound className="size-4" />
+          <Icon name="key" />
           Ajouter une clé d&apos;accès
         </Button>
       ) : (
@@ -446,10 +446,10 @@ function Devices({ current }: { current: string }) {
       {list && (
         <ul className="flex flex-col divide-y divide-line rounded-lg border border-line">
           {list.map((d) => {
-            const Icon = /iPhone|Android/.test(d.userAgent ?? "") ? Smartphone : Laptop;
+            const device = /iPhone|Android/.test(d.userAgent ?? "") ? "mobile" : "laptop";
             return (
               <li key={d.id} className="flex items-center gap-3 px-3 py-2.5">
-                <Icon className="size-4 text-ink-3" />
+                <Icon name={device} className="text-ink-3" />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-[13.5px]">
                     {deviceName(d.userAgent)}
@@ -479,10 +479,10 @@ function Devices({ current }: { current: string }) {
   );
 }
 
-const THEMES: { value: Theme; label: string; Icon: typeof Sun }[] = [
-  { value: "system", label: "Système", Icon: Monitor },
-  { value: "light", label: "Clair", Icon: Sun },
-  { value: "dark", label: "Sombre", Icon: Moon },
+const THEMES: { value: Theme; label: string; icon: IconName }[] = [
+  { value: "system", label: "Système", icon: "system" },
+  { value: "light", label: "Clair", icon: "light" },
+  { value: "dark", label: "Sombre", icon: "dark" },
 ];
 
 const MOTIONS: { value: MotionPreference; label: string }[] = [
@@ -498,15 +498,15 @@ function Appearance() {
     <Card className="flex flex-col gap-3">
       <Title>Apparence</Title>
       <div className="flex gap-2">
-        {THEMES.map(({ value, label, Icon }) => (
+        {THEMES.map(({ value, label, icon }) => (
           <button
             key={value}
             onClick={() => switchTheme(() => setTheme(value))}
             className={cn("press flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border text-[13px]", theme === value ? "border-accent/60 bg-accent-soft text-ink" : "border-line-strong text-ink-2 hover:bg-surface-2")}
           >
-            <Icon className="size-4" />
+            <Icon name={icon} />
             {label}
-            {theme === value && <Check className="size-3.5 text-accent" />}
+            {theme === value && <Icon name="confirm" size="xs" className="text-accent" />}
           </button>
         ))}
       </div>
@@ -522,7 +522,7 @@ function Appearance() {
             className={cn("press flex h-9 flex-1 items-center justify-center gap-1.5 rounded-lg border text-[13px]", motion === value ? "border-accent/60 bg-accent-soft text-ink" : "border-line-strong text-ink-2 hover:bg-surface-2")}
           >
             {label}
-            {motion === value && <Check className="size-3.5 text-accent" />}
+            {motion === value && <Icon name="confirm" size="xs" className="text-accent" />}
           </button>
         ))}
       </div>

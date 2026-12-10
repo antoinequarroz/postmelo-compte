@@ -13,7 +13,7 @@ import {
   Activity, Archive, ArrowLeft, ArrowRight, ArrowUpDown, ArrowUpRight, AtSign, Bell, Bot, Box, Building2,
   Calendar, CalendarClock, ChartColumn, ChartLine, Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert,
   CircleCheck, CircleHelp, CircleX, Clapperboard, Clock, Command, Copy, CreditCard, Download, Ellipsis, Eye,
-  EyeOff, FileText, Fingerprint, Folder, Globe, GripVertical, History, House, Image, Inbox, Info, KeyRound,
+  EyeOff, FileText, Handshake, KeySquare, Laptop, MapPin, MessageSquareQuote, Minus, Newspaper, Package, PartyPopper, Rss, ShieldAlert, Fingerprint, Folder, Globe, GripVertical, History, House, Image, Inbox, Info, KeyRound,
   Languages, LayoutDashboard, LayoutGrid, Link, ListFilter, LoaderCircle, Lock, LockOpen, LogOut, Mail,
   Maximize2, Megaphone, Menu, MessageSquare, MessagesSquare, Mic, Minimize2, Monitor, Moon, PanelLeft,
   Paperclip, Pause, Pencil, PenTool, Phone, Pin, Play, Plus, Radio, Redo2, RefreshCw, Search, SendHorizontal, Settings,
@@ -22,10 +22,12 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import clsx from "clsx";
+import type { CSSProperties } from "react";
 
 export const icons = {
   // Actions
   add: Plus,
+  remove: Minus,
   edit: Pencil,
   delete: Trash2,
   close: X,
@@ -70,10 +72,17 @@ export const icons = {
   inbox: Inbox,
   history: History,
   logout: LogOut,
+  rss: Rss,
   // Objets
   user: UserRound,
   team: UsersRound,
   company: Building2,
+  deal: Handshake,
+  product: Package,
+  license: KeySquare,
+  testimonial: MessageSquareQuote,
+  article: Newspaper,
+  location: MapPin,
   mail: Mail,
   mention: AtSign,
   phone: Phone,
@@ -93,12 +102,14 @@ export const icons = {
   web: Globe,
   desktop: Monitor,
   mobile: Smartphone,
+  laptop: Laptop,
   // Sécurité
   lock: Lock,
   unlock: LockOpen,
   key: KeyRound,
   passkey: Fingerprint,
   secure: ShieldCheck,
+  securityAlert: ShieldAlert,
   show: Eye,
   hide: EyeOff,
   // États (toujours accompagnés d'un mot)
@@ -108,6 +119,7 @@ export const icons = {
   info: Info,
   help: CircleHelp,
   failed: CircleX,
+  celebrate: PartyPopper, // une seule fois : abonnement activé
   loading: LoaderCircle,
   // Thème
   light: Sun,
@@ -151,6 +163,8 @@ export function Icon({
   label,
   className,
   spin,
+  style,
+  strokeWidth,
 }: {
   name: IconName;
   size?: IconSize;
@@ -158,6 +172,9 @@ export function Icon({
   label?: string;
   className?: string;
   spin?: boolean;
+  style?: CSSProperties;
+  /** Seulement pour un dessin hors interface (maquette du site) ; sinon le trait suit la taille. */
+  strokeWidth?: number;
 }) {
   const Glyph = icons[name];
   const s = sizes[size];
@@ -165,7 +182,8 @@ export function Icon({
     <Glyph
       width={s.px}
       height={s.px}
-      strokeWidth={s.stroke}
+      strokeWidth={strokeWidth ?? s.stroke}
+      style={style}
       className={clsx("shrink-0", (spin || name === "loading") && "spinner", className)}
       aria-hidden={label ? undefined : true}
       aria-label={label}

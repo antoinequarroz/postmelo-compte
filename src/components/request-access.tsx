@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check } from "lucide-react";
+import { Icon } from "@/components/icons";
 import Link from "next/link";
 import { useState } from "react";
 import { Button, Field, inputClass } from "@/components/ui";
@@ -36,7 +36,7 @@ export function RequestAccess({ wanted, product, expired }: { wanted: string | n
     return (
       <div className="mx-auto max-w-[480px] rounded-3xl border border-line bg-surface p-8 text-center shadow-card">
         <span className="mx-auto flex size-11 items-center justify-center rounded-full bg-accent-soft text-accent">
-          <Check className="size-5" />
+          <Icon name="confirm" size="lg" />
         </span>
         <h1 className="mt-4 font-display text-[34px] leading-none">Demande envoyée.</h1>
         <p className="mt-3 text-[14px] leading-relaxed text-ink-2">On te répond vite, avec un lien d&apos;invitation envoyé à {form.email.trim()}.</p>
@@ -69,7 +69,7 @@ export function RequestAccess({ wanted, product, expired }: { wanted: string | n
       {error && <p className="text-[13px] text-danger">{error}</p>}
       <Button variant="primary" className="h-11 w-full" disabled={busy || !form.name.trim() || !form.email}>
         {busy ? "Un instant…" : "Demander un accès"}
-        {!busy && <ArrowRight className="size-4" />}
+        {!busy && <Icon name="next" />}
       </Button>
       <p className="text-center text-[12.5px] text-ink-3">
         Déjà un compte ? <Link href="/connexion" className="font-medium text-ink hover:text-accent">Connecte-toi</Link>, puis reviens sur cette page.

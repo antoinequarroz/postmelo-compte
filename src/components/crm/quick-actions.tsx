@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Icon } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { companyFields, dealFields } from "./fields";
 import { NewButton, useCrm } from "./kit";
@@ -15,7 +15,7 @@ export function QuickActions({ products, companies }: { products: Option[]; comp
     <div className="flex gap-2 max-sm:hidden">
       {companies.length > 0 && (
         <NewButton variant="secondary" title="Nouvelle opportunité" fields={dealFields(products, companies)} submit="Créer" onSave={(data) => crm.create("deal", data, "Opportunité créée")}>
-          <Plus className="size-4" /> Opportunité
+          <Icon name="add" /> Opportunité
         </NewButton>
       )}
       <NewButton
@@ -29,7 +29,7 @@ export function QuickActions({ products, companies }: { products: Option[]; comp
           return res;
         }}
       >
-        <Plus className="size-4" /> Client
+        <Icon name="add" /> Client
       </NewButton>
     </div>
   );

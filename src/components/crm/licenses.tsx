@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil, Plus } from "lucide-react";
+import { Icon } from "@/components/icons";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
@@ -20,7 +20,7 @@ export function NewLicense({ products, companies }: { products: Product[]; compa
   if (!companies.length) return null;
   return (
     <NewButton title="Nouvelle licence" fields={licenseFields(products, companies)} submit="Ajouter" onSave={(d) => crm.create("license", d, "Licence ajoutée")}>
-      <Plus className="size-4" /> Nouvelle
+      <Icon name="add" /> Nouvelle
     </NewButton>
   );
 }
@@ -122,7 +122,7 @@ export function LicenseTable({ licenses, products }: { licenses: LicenseRow[]; p
                   <td className="px-2 py-2">
                     <span className="flex justify-end">
                       <Button size="sm" variant="ghost" aria-label="Modifier" onClick={() => setEditing(l)}>
-                        <Pencil className="size-3.5" />
+                        <Icon name="edit" size="xs" />
                       </Button>
                       <DeleteButton compact onConfirm={() => crm.remove("license", l.id, "Licence supprimée")} />
                     </span>

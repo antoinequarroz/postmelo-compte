@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Globe, Mail, MapPin, Pencil, Phone, Plus } from "lucide-react";
+import { Icon } from "@/components/icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -59,7 +59,7 @@ export function CompanyView({
     <>
       <header className="border-b border-line px-7 py-5 max-md:px-4">
         <Link href="/admin/clients" className="inline-flex items-center gap-1 text-[12.5px] text-ink-3 hover:text-ink">
-          <ArrowLeft className="size-3.5" /> Clients
+          <Icon name="back" size="xs" /> Clients
         </Link>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <Avatar id={company.id} name={company.name} size="lg" />
@@ -83,7 +83,7 @@ export function CompanyView({
             ))}
           </select>
           <Button onClick={() => setEditing({ kind: "company", record: company })}>
-            <Pencil className="size-3.5" /> Modifier
+            <Icon name="edit" size="xs" /> Modifier
           </Button>
           <DeleteButton
             compact
@@ -102,22 +102,22 @@ export function CompanyView({
             <Badge tone={KIND_TONE[company.kind]}>{KIND_LABEL[company.kind]}</Badge>
             {company.email && (
               <a href={`mailto:${company.email}`} className="inline-flex items-center gap-1.5 text-ink-2 hover:text-accent">
-                <Mail className="size-3.5" /> {company.email}
+                <Icon name="mail" size="xs" /> {company.email}
               </a>
             )}
             {company.phone && (
               <a href={`tel:${company.phone}`} className="inline-flex items-center gap-1.5 text-ink-2 hover:text-accent">
-                <Phone className="size-3.5" /> {company.phone}
+                <Icon name="phone" size="xs" /> {company.phone}
               </a>
             )}
             {company.website && (
               <a href={/^https?:\/\//.test(company.website) ? company.website : `https://${company.website}`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-ink-2 hover:text-accent">
-                <Globe className="size-3.5" /> {company.website.replace(/^https?:\/\//, "")}
+                <Icon name="web" size="xs" /> {company.website.replace(/^https?:\/\//, "")}
               </a>
             )}
             {(company.city || company.country) && (
               <span className="inline-flex items-center gap-1.5 text-ink-2">
-                <MapPin className="size-3.5" /> {[company.city, company.country].filter(Boolean).join(", ")}
+                <Icon name="location" size="xs" /> {[company.city, company.country].filter(Boolean).join(", ")}
               </span>
             )}
             {company.notes && <p className="w-full whitespace-pre-line border-t border-line pt-2.5 text-ink-2">{company.notes}</p>}
@@ -129,7 +129,7 @@ export function CompanyView({
             action={
               <span className={small}>
                 <NewButton variant="secondary" title="Nouvelle licence" fields={licenseFields(products)} fixed={fixed} submit="Ajouter" onSave={(d) => crm.create("license", d, "Licence ajoutée")}>
-                  <Plus className="size-3.5" /> Licence
+                  <Icon name="add" size="xs" /> Licence
                 </NewButton>
               </span>
             }
@@ -163,7 +163,7 @@ export function CompanyView({
                         ))}
                       </select>
                       <Button size="sm" variant="ghost" aria-label="Modifier" onClick={() => setEditing({ kind: "license", record: l })}>
-                        <Pencil className="size-3.5" />
+                        <Icon name="edit" size="xs" />
                       </Button>
                       <DeleteButton compact onConfirm={() => crm.remove("license", l.id, "Licence supprimée")} />
                     </li>
@@ -179,7 +179,7 @@ export function CompanyView({
             action={
               <span className={small}>
                 <NewButton variant="secondary" title="Nouvelle opportunité" fields={dealFields(products)} fixed={fixed} submit="Créer" onSave={(d) => crm.create("deal", d, "Opportunité créée")}>
-                  <Plus className="size-3.5" /> Opportunité
+                  <Icon name="add" size="xs" /> Opportunité
                 </NewButton>
               </span>
             }
@@ -206,7 +206,7 @@ export function CompanyView({
                       ))}
                     </select>
                     <Button size="sm" variant="ghost" aria-label="Modifier" onClick={() => setEditing({ kind: "deal", record: d })}>
-                      <Pencil className="size-3.5" />
+                      <Icon name="edit" size="xs" />
                     </Button>
                     <DeleteButton compact onConfirm={() => crm.remove("deal", d.id, "Opportunité supprimée")} />
                   </li>
@@ -221,7 +221,7 @@ export function CompanyView({
             action={
               <span className={small}>
                 <NewButton variant="secondary" title="Nouveau contact" fields={contactFields} fixed={fixed} submit="Ajouter" onSave={(d) => crm.create("contact", d, "Contact ajouté")}>
-                  <Plus className="size-3.5" /> Contact
+                  <Icon name="add" size="xs" /> Contact
                 </NewButton>
               </span>
             }
@@ -250,7 +250,7 @@ export function CompanyView({
                     </div>
                     <span className="flex opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100 max-md:opacity-100">
                       <Button size="sm" variant="ghost" aria-label="Modifier" onClick={() => setEditing({ kind: "contact", record: c })}>
-                        <Pencil className="size-3.5" />
+                        <Icon name="edit" size="xs" />
                       </Button>
                       <DeleteButton compact onConfirm={() => crm.remove("contact", c.id, "Contact supprimé")} />
                     </span>

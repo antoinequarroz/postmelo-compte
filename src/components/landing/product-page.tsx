@@ -1,4 +1,4 @@
-import { ArrowRight, ArrowUpRight, Plus } from "lucide-react";
+import { Icon } from "@/components/icons";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -235,7 +235,7 @@ export async function ProductPage({ id, locale }: { id: string; locale: Locale }
             <div className="rise-blur mt-9 flex flex-wrap items-center justify-center gap-3" style={{ animationDelay: "320ms" }}>
               <a href="#contact" data-product={p.id} className={`press inline-flex h-12 items-center gap-2 rounded-full px-6 text-[15px] font-medium ${primaryClass}`}>
                 {p.status === "bientot" ? t.notify : t.try(p.name)}
-                <ArrowRight className="size-4" />
+                <Icon name="next" />
               </a>
               <a href="#demo" className="press inline-flex h-12 items-center rounded-full border border-line-strong px-6 text-[15px] font-medium text-ink hover:bg-[var(--glass-05)]">
                 {t.demo}
@@ -243,7 +243,7 @@ export async function ProductPage({ id, locale }: { id: string; locale: Locale }
               {p.url.startsWith("https://") && (
                 <a href={p.url} target="_blank" rel="noopener" className="press inline-flex h-12 items-center gap-1.5 rounded-full px-4 text-[15px] font-medium text-ink-2 hover:text-ink">
                   {t.open(p.name)}
-                  <ArrowUpRight className="size-4" />
+                  <Icon name="external" />
                 </a>
               )}
             </div>
@@ -342,13 +342,13 @@ export async function ProductPage({ id, locale }: { id: string; locale: Locale }
                       <a href={localePath(locale, `/${o.id}`)} className="group flex h-full flex-col rounded-[22px] border border-line bg-[var(--glass-025)] p-6 transition-colors duration-500 hover:border-line-strong hover:bg-[var(--glass-04)]">
                         <span className="flex items-center gap-3">
                           <ProductIcon id={p.id} color={p.color} size="sm" className="size-9" />
-                          <Plus className="size-3.5 text-ink-3" />
+                          <Icon name="add" size="xs" className="text-ink-3" />
                           <ProductIcon id={o.id} color={o.color} size="sm" className="size-9" />
                         </span>
                         <p className="mt-5 flex-1 text-[15px] leading-relaxed text-ink-2">{l.text}</p>
                         <span className="mt-5 inline-flex items-center gap-1.5 text-[13.5px] font-medium" style={{ color: readable(appColor(o.color)) }}>
                           {t.discover(o.name)}
-                          <ArrowRight className="size-3.5 transition-transform duration-300 group-hover:translate-x-1" />
+                          <Icon name="next" size="xs" className="transition-transform duration-300 group-hover:translate-x-1" />
                         </span>
                       </a>
                     </Reveal>
@@ -378,7 +378,7 @@ export async function ProductPage({ id, locale }: { id: string; locale: Locale }
                   <summary className="flex cursor-pointer list-none items-center gap-4 px-6 py-5 text-[17px] font-medium [&::-webkit-details-marker]:hidden">
                     <h3 className="flex-1">{q}</h3>
                     <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--glass-05)] text-ink-2 transition-[transform,background-color,color] duration-500 group-open:rotate-45 group-open:bg-accent group-open:text-accent-ink" style={{ transitionTimingFunction: "var(--ease-out)" }}>
-                      <Plus className="size-4" strokeWidth={2.2} />
+                      <Icon name="add" strokeWidth={2.2} />
                     </span>
                   </summary>
                   <div>
@@ -438,7 +438,7 @@ export async function ProductPage({ id, locale }: { id: string; locale: Locale }
             </ul>
             <p className="mt-8 text-center">
               <Link href={home} className="inline-flex items-center gap-1.5 text-[14px] font-medium text-accent">
-                {t.all} <ArrowRight className="size-4" />
+                {t.all} <Icon name="next" />
               </Link>
             </p>
           </div>

@@ -1,4 +1,4 @@
-import { ShieldAlert, ShieldCheck } from "lucide-react";
+import { Icon } from "@/components/icons";
 import { Badge, Empty, selectClass } from "@/components/crm/kit";
 import { Stat } from "@/components/crm/stat";
 import { PageHeader } from "@/components/ui";
@@ -53,7 +53,7 @@ export default async function JournalPage({ searchParams }: { searchParams: Prom
           <Stat label="Connexions (24 h)" value={String(recent.filter((r) => r.action === "connexion.reussie").length)} />
           <Stat label="Refus (24 h)" value={String(recent.filter((r) => !r.ok).length)} detail="Connexions ratées et accès refusés" />
           <div className={cn("flex items-center gap-3 rounded-xl border bg-surface p-4 shadow-card", chain.ok ? "border-line" : "border-danger/60")}>
-            {chain.ok ? <ShieldCheck className="size-6 shrink-0 text-ok" /> : <ShieldAlert className="size-6 shrink-0 text-danger" />}
+            {chain.ok ? <Icon name="secure" size="xl" className="shrink-0 text-ok" /> : <Icon name="securityAlert" size="xl" className="shrink-0 text-danger" />}
             <div>
               <p className="text-[13.5px] font-medium">{chain.ok ? "Journal intact" : "Journal altéré"}</p>
               <p className="text-[12px] text-ink-3">

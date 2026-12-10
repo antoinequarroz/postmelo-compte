@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Lock, Minus, Plus } from "lucide-react";
+import { Icon } from "@/components/icons";
 import { useState } from "react";
 import { ProductIcon } from "@/components/product-icon";
 import { Button, Field, inputClass } from "@/components/ui";
@@ -98,7 +98,7 @@ export function Signup({ choice, me, invitation }: { choice: Choice | null; me: 
         {choice && <Field label="Nombre de personnes">
           <div className="flex items-center gap-2">
             <Button type="button" variant="secondary" size="sm" aria-label="Une de moins" onClick={() => setSeats((s) => Math.max(1, s - 1))} disabled={seats <= 1}>
-              <Minus className="size-4" />
+              <Icon name="remove" />
             </Button>
             <input
               inputMode="numeric"
@@ -108,14 +108,14 @@ export function Signup({ choice, me, invitation }: { choice: Choice | null; me: 
               aria-label="Nombre de personnes"
             />
             <Button type="button" variant="secondary" size="sm" aria-label="Une de plus" onClick={() => setSeats((s) => Math.min(MAX_SEATS, s + 1))}>
-              <Plus className="size-4" />
+              <Icon name="add" />
             </Button>
           </div>
         </Field>}
         {error && <p className="text-[13px] text-danger">{error}</p>}
         <Button variant="primary" className="h-11 w-full" disabled={busy || (creating && (!form.name.trim() || form.password.length < MIN_PASSWORD))}>
           {busy ? "Un instant…" : action}
-          {!busy && <ArrowRight className="size-4" />}
+          {!busy && <Icon name="next" />}
         </Button>
         {!me && (
           <p className="text-center text-[12.5px] text-ink-3">
@@ -158,7 +158,7 @@ export function Signup({ choice, me, invitation }: { choice: Choice | null; me: 
         </p>
         {choice.stripe && (
           <p className="flex items-center gap-1.5 text-[12px] text-ink-3">
-            <Lock className="size-3.5" /> Paiement sécurisé par Stripe
+            <Icon name="lock" size="xs" /> Paiement sécurisé par Stripe
           </p>
         )}
       </aside>}

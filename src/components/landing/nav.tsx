@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Globe, Moon, Sun } from "lucide-react";
+import { Icon } from "@/components/icons";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { SuiteLogo } from "@/components/logo";
@@ -76,7 +76,7 @@ export function Nav({
           <ThemeToggle label={t.theme} toDark={t.toDark} toLight={t.toLight} />
           <a href={`${account}${signedIn ? "/compte" : "/connexion"}`} className={cn("press inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[13.5px] font-medium max-sm:px-3.5", primaryClass)}>
             {signedIn ? t.mine : t.signIn}
-            <ArrowRight className="size-4" />
+            <Icon name="next" />
           </a>
         </div>
       </nav>
@@ -101,8 +101,8 @@ function ThemeToggle({ label, toDark, toLight }: { label: string; toDark: string
       title={label}
       className="press inline-flex size-9 items-center justify-center rounded-full text-ink-2 hover:bg-[var(--glass-05)] hover:text-ink"
     >
-      <Sun className="theme-sun size-[17px]" strokeWidth={1.8} />
-      <Moon className="theme-moon size-[17px]" strokeWidth={1.8} />
+      <Icon name="light" className="theme-sun size-[17px]" strokeWidth={1.8} />
+      <Icon name="dark" className="theme-moon size-[17px]" strokeWidth={1.8} />
       {/* The name of the button says what a press does; CSS keeps only the one of the current theme. */}
       <span className="theme-sun sr-only">{toDark}</span>
       <span className="theme-moon sr-only">{toLight}</span>
@@ -136,7 +136,7 @@ function LanguageMenu({ locale, languages, label }: { locale: Locale; languages?
         title={label}
         className="press inline-flex h-9 items-center gap-1.5 rounded-full px-2.5 text-[12.5px] font-medium text-ink-2 hover:bg-[var(--glass-05)] hover:text-ink"
       >
-        <Globe className="size-[15px] max-sm:hidden" strokeWidth={1.8} />
+        <Icon name="web" className="size-[15px] max-sm:hidden" strokeWidth={1.8} />
         {LOCALE_SHORT[locale]}
         <span className="sr-only">· {label}</span>
       </button>

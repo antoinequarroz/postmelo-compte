@@ -1,4 +1,4 @@
-import { ChevronRight } from "lucide-react";
+import { Icon } from "@/components/icons";
 import Link from "next/link";
 import { Badge, Empty } from "@/components/crm/kit";
 import { QuickActions } from "@/components/crm/quick-actions";
@@ -123,7 +123,7 @@ export default async function DashboardPage() {
                         <span className="line-clamp-1 text-ink-2">{a.body}</span>
                       </span>
                       <span className="shrink-0 text-[12px] text-ink-3">{ago(a.at)}</span>
-                      <ChevronRight className="size-4 shrink-0 text-ink-3" />
+                      <Icon name="chevronRight" className="shrink-0 text-ink-3" />
                     </Link>
                   </li>
                 ))}

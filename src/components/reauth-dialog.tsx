@@ -1,6 +1,6 @@
 "use client";
 
-import { ShieldCheck } from "lucide-react";
+import { Icon } from "@/components/icons";
 import { useEffect, useRef, useState } from "react";
 import { Button, inputClass, Modal } from "@/components/ui";
 import { onReauthRequest } from "@/lib/reauth";
@@ -50,7 +50,7 @@ export function ReauthDialog() {
     <Modal title="Confirme que c'est bien toi" onClose={() => finish(false)}>
       <form onSubmit={submit} className="flex flex-col gap-4">
         <div className="flex items-start gap-3 text-[13px] leading-relaxed text-ink-2">
-          <ShieldCheck className="mt-0.5 size-5 shrink-0 text-accent" />
+          <Icon name="secure" size="lg" className="mt-0.5 shrink-0 text-accent" />
           <p>Cette action est sensible. Tape le code à 6 chiffres de ton app d&apos;authentification : il reste valable 10 minutes pour les actions suivantes.</p>
         </div>
         <input

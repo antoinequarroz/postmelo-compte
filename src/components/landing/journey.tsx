@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { Icon } from "@/components/icons";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ProductIcon } from "@/components/product-icon";
 import type { Locale } from "@/lib/i18n";
@@ -272,7 +272,7 @@ export function Journey({ apps, locale = "fr" }: { apps: SuiteApp[]; locale?: Lo
         </p>
         <a href="#contact" className="group mt-8 inline-flex items-center gap-2 text-[14px] font-medium text-accent">
           {t.cta}
-          <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+          <Icon name="next" className="transition-transform duration-300 group-hover:translate-x-1" />
         </a>
       </Reveal>
     </section>

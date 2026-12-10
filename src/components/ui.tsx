@@ -1,6 +1,6 @@
 "use client";
 
-import { X } from "lucide-react";
+import { Icon } from "@/components/icons";
 import { forwardRef, useEffect } from "react";
 import { primaryClass } from "@/lib/styles";
 import { cn, initials } from "@/lib/utils";
@@ -101,7 +101,7 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
         <div className="mb-4 flex items-center">
           <h2 className="flex-1 font-display text-[24px] leading-none">{title}</h2>
           <button onClick={onClose} aria-label="Fermer" className="press -mr-1.5 flex size-8 items-center justify-center rounded-lg text-ink-3 hover:bg-ink/5 hover:text-ink">
-            <X className="size-4" />
+            <Icon name="close" />
           </button>
         </div>
         {children}

@@ -1,6 +1,6 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import { Icon } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -72,7 +72,7 @@ export function DeleteButton({ onConfirm, label = "Supprimer", compact }: { onCo
       title={label}
       onClick={() => (asking ? (setAsking(false), onConfirm()) : setAsking(true))}
     >
-      <Trash2 className="size-3.5" />
+      <Icon name="delete" size="xs" />
       {(asking || !compact) && <span>{asking ? "Confirmer" : label}</span>}
     </Button>
   );

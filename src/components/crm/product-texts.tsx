@@ -1,6 +1,6 @@
 "use client";
 
-import { Languages } from "lucide-react";
+import { Icon } from "@/components/icons";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -56,7 +56,7 @@ export function ProductTranslations({ product, texts }: { product: Product; text
         }}
         title="Textes en anglais et en allemand"
       >
-        <Languages className="size-3.5" /> {done.length === OTHER.length ? "EN · DE" : done.length ? `${done.map((l) => l.toUpperCase()).join(" · ")} · à compléter` : "Traduire"}
+        <Icon name="language" size="xs" /> {done.length === OTHER.length ? "EN · DE" : done.length ? `${done.map((l) => l.toUpperCase()).join(" · ")} · à compléter` : "Traduire"}
       </Button>
       {open && (
         <Modal title={`${product.name} · traductions`} onClose={() => setOpen(false)} wide>

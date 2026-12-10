@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Check, Sparkles } from "lucide-react";
+import { Icon } from "@/components/icons";
 import { useState } from "react";
 import { ProductIcon } from "@/components/product-icon";
 import { money } from "@/lib/crm-labels";
@@ -135,7 +135,7 @@ function PlanCard({
     >
       {plan.highlight && (
         <span className="absolute -top-3 left-7 inline-flex items-center gap-1 rounded-full bg-accent px-2.5 py-1 text-[11.5px] font-medium text-accent-ink">
-          <Sparkles className="size-3" /> Le plus choisi
+          <Icon name="ai" className="size-3" /> Le plus choisi
         </span>
       )}
       {plan.status !== "publie" && (
@@ -249,14 +249,14 @@ function PlanCard({
             : plan.trial_days
             ? `Essayer ${plan.trial_days} jours gratuits`
             : "Choisir"}
-        <ArrowRight className="size-4" />
+        <Icon name="next" />
       </a>
 
       {plan.features.length > 0 ? (
         <ul className="mt-7 flex flex-col gap-2.5 border-t border-line pt-6 text-[13.5px] text-ink-2">
           {plan.features.map((f) => (
             <li key={f} className="flex gap-2.5">
-              <Check className="mt-0.5 size-4 shrink-0 text-accent" />
+              <Icon name="confirm" className="mt-0.5 shrink-0 text-accent" />
               {f}
             </li>
           ))}

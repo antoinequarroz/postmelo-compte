@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus } from "lucide-react";
+import { Icon } from "@/components/icons";
 import Link from "next/link";
 import { useState } from "react";
 import { ProductIcon } from "@/components/product-icon";
@@ -45,7 +45,7 @@ export function Pipeline({ deals, products, companies }: { deals: DealRow[]; pro
         <p className="flex-1 text-[12.5px] text-ink-3">Glisse une carte d&apos;une colonne à l&apos;autre. Une opportunité gagnée fait passer le prospect en client.</p>
         {companies.length > 0 && (
           <NewButton title="Nouvelle opportunité" fields={dealFields(products, companies)} submit="Créer" onSave={(d) => crm.create("deal", d, "Opportunité créée")}>
-            <Plus className="size-4" /> Opportunité
+            <Icon name="add" /> Opportunité
           </NewButton>
         )}
       </div>

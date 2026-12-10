@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Eye, ExternalLink, Languages, Pencil, Plus } from "lucide-react";
+import { Icon } from "@/components/icons";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
@@ -82,11 +82,11 @@ export function PostList({ kind, posts, products }: { kind: PostKind; posts: Pos
           ))}
         </div>
         <a href={localePath(locale === "all" ? "fr" : locale, kind === "blog" ? "/blog" : "/changelog")} target="_blank" className="inline-flex items-center gap-1.5 text-[12.5px] text-ink-3 hover:text-ink">
-          <ExternalLink className="size-3.5" /> Voir sur le site
+          <Icon name="external" size="xs" /> Voir sur le site
         </a>
         <span className="ml-auto" />
         <Link href={`${section.path}/nouveau${locale !== "all" ? `?langue=${locale}` : ""}`} className={cn("press inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-[13.5px] font-medium", primaryClass)}>
-          <Plus className="size-4" /> {section.one}
+          <Icon name="add" /> {section.one}
         </Link>
       </div>
 
@@ -144,7 +144,7 @@ export function PostList({ kind, posts, products }: { kind: PostKind; posts: Pos
                   )}
                   {isLive(p) && (
                     <a href={publicPath(p)} target="_blank" className="press inline-flex h-7 items-center rounded-lg px-2 text-ink-3 hover:bg-ink/5 hover:text-ink" title="Voir sur le site">
-                      <Eye className="size-3.5" />
+                      <Icon name="show" size="xs" />
                     </a>
                   )}
                   <Button
@@ -155,7 +155,7 @@ export function PostList({ kind, posts, products }: { kind: PostKind; posts: Pos
                     {p.status === "publie" ? "Dépublier" : "Publier"}
                   </Button>
                   <Link href={`${section.path}/${p.id}`} className="press inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-[12.5px] font-medium text-ink-2 hover:bg-ink/5 hover:text-ink">
-                    <Pencil className="size-3.5" /> Modifier
+                    <Icon name="edit" size="xs" /> Modifier
                   </Link>
                   <DeleteButton compact onConfirm={() => call("DELETE", `/api/site/posts/${p.id}`, {}, "Supprimé")} />
                 </div>
@@ -224,12 +224,12 @@ export function PostEditor({ kind, post, products, siblings = [], initialLocale 
     <div className="flex flex-col gap-5 p-7 max-md:p-4">
       <div className="flex flex-wrap items-center gap-2">
         <Link href={section.path} className="inline-flex items-center gap-1.5 text-[13px] text-ink-3 hover:text-ink">
-          <ArrowLeft className="size-4" /> {kind === "blog" ? "Tous les articles" : "Tout le journal"}
+          <Icon name="back" /> {kind === "blog" ? "Tous les articles" : "Tout le journal"}
         </Link>
         {post && <StatusBadge post={post} />}
         {siblings.length > 0 && (
           <span className="flex items-center gap-1 text-[12px] text-ink-3">
-            <Languages className="size-3.5" />
+            <Icon name="language" size="xs" />
             {siblings.map((s) => (
               <Link key={s.id} href={`${section.path}/${s.id}`} className="rounded bg-ink/6 px-1.5 py-0.5 font-mono text-[11px] text-ink-2 hover:text-accent">
                 {LOCALE_SHORT[s.locale]}
@@ -240,11 +240,11 @@ export function PostEditor({ kind, post, products, siblings = [], initialLocale 
         <span className="ml-auto" />
         {live && (
           <a href={publicPath(post)} target="_blank" className="inline-flex items-center gap-1.5 text-[12.5px] text-ink-3 hover:text-ink">
-            <ExternalLink className="size-3.5" /> Voir sur le site
+            <Icon name="external" size="xs" /> Voir sur le site
           </a>
         )}
         <Button variant="ghost" className="lg:hidden" onClick={() => setPreview((p) => !p)}>
-          <Eye className="size-4" /> {preview ? "Texte" : "Aperçu"}
+          <Icon name="show" /> {preview ? "Texte" : "Aperçu"}
         </Button>
         <Button onClick={() => save()} disabled={busy}>
           Enregistrer

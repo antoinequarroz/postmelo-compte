@@ -1,6 +1,6 @@
 "use client";
 
-import { Plus, Search } from "lucide-react";
+import { Icon } from "@/components/icons";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { inputClass } from "@/components/ui";
@@ -24,7 +24,7 @@ export function NewCompany() {
         return res;
       }}
     >
-      <Plus className="size-4" /> Nouveau
+      <Icon name="add" /> Nouveau
     </NewButton>
   );
 }
@@ -51,7 +51,7 @@ export function CompanyFilters({ q, kind }: { q: string; kind: string }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <label className="relative min-w-[220px] flex-1 sm:max-w-[340px]">
-        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-ink-3" />
+        <Icon name="search" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-3" />
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="Nom, e-mail, ville, contact…" className={`${inputClass} h-9 pl-9`} />
       </label>
       <div className="flex gap-1 rounded-lg border border-line bg-surface-2 p-0.5">

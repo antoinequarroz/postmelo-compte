@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, SendHorizontal } from "lucide-react";
+import { Icon } from "@/components/icons";
 import { useEffect, useState } from "react";
 import { Button, Field, inputClass } from "@/components/ui";
 import type { Locale } from "@/lib/i18n";
@@ -49,7 +49,7 @@ export function ContactForm({ products, product = "", locale = "fr" }: { product
     return (
       <div className="rise flex flex-col items-start rounded-2xl border border-line bg-surface p-7 shadow-card">
         <span className="flex size-10 items-center justify-center rounded-full bg-accent-soft text-accent">
-          <Check className="size-5" />
+          <Icon name="confirm" size="lg" />
         </span>
         <h3 className="mt-5 font-display text-[30px] leading-none">{t.thanks}</h3>
         <p className="mt-2 text-[14px] leading-relaxed text-ink-2">{t.back(form.email)}</p>
@@ -87,7 +87,7 @@ export function ContactForm({ products, product = "", locale = "fr" }: { product
       <input type="text" name="website" tabIndex={-1} autoComplete="off" value={form.website} onChange={set("website")} className="hidden" aria-hidden />
       {error && <p className="text-[13px] text-danger">{error}</p>}
       <Button variant="primary" className="h-11 self-start rounded-xl px-5 text-[14.5px]" disabled={busy}>
-        <SendHorizontal className="size-4" />
+        <Icon name="send" />
         {busy ? t.sending : t.send}
       </Button>
     </form>
