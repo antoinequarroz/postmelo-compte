@@ -3,6 +3,7 @@ import type { Decorator, Preview } from "@storybook/react-vite";
 import { Toaster } from "sonner";
 import { ACCENTS, accentVars } from "../src/accents";
 import { route } from "../src/next-navigation";
+import "../src/mock-api";
 import "./preview.css";
 
 /**
@@ -89,7 +90,7 @@ const preview: Preview = {
     backgrounds: { disable: true },
     a11y: { test: "todo" },
     options: {
-      storySort: { order: ["Bienvenue", "Fondations", ["Couleurs", "Accents de la suite", "Typographie", "Forme et espace", "Mouvement", "Icônes"], "Composants", "Modèles"] },
+      storySort: { order: ["Bienvenue", "Suite", ["Vue d'ensemble"], "Marque", "Fondations", ["Couleurs", "Accents de la suite", "Typographie", "Forme et espace", "Mouvement", "Icônes"], "Composants", "Modèles", "Guides", ["Démarrer un logiciel"]] },
     },
   },
 };
