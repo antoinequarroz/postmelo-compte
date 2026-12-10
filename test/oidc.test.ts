@@ -126,6 +126,101 @@ describe("OpenID Connect, from the tool's side", () => {
   });
 });
 
+describe("OAuth 2.1, strictly (COMPTE-23)", () => {
+  /** The authorization request of a signed-in browser, with some parameters changed (null removes one). */
+  async function authorize(changes: Record<string, string | null>) {
+    const { browser, authorizeUrl } = await signIn("ada@exemple.ch");
+    const url = new URL(authorizeUrl);
+    for (const [key, value] of Object.entries(changes)) {
+      if (value === null) url.searchParams.delete(key);
+      else url.searchParams.set(key, value);
+    }
+    const res = await browser.fetch(url.href);
+    return res.headers.get("location") ?? "";
+  }
+  const issuer = () => config.serverMetadata().issuer;
+  const basic = `Basic ${Buffer.from(`cairn:${TOOL_SECRET}`).toString("base64")}`;
+  const token = (body: Record<string, string>, headers: Record<string, string> = { authorization: basic }) =>
+    auth.handler(
+      new Request(config.serverMetadata().token_endpoint!, {
+        method: "POST",
+        headers: { "content-type": "application/x-www-form-urlencoded", ...headers },
+        body: new URLSearchParams(body),
+      }),
+    );
+
+  test("discovery announces only what is allowed: a code with S256, refresh tokens, the secret in the header", () => {
+    const meta = config.serverMetadata();
+    expect(meta.response_types_supported).toEqual(["code"]);
+    expect(meta.grant_types_supported).toEqual(["authorization_code", "refresh_token"]);
+    expect(meta.code_challenge_methods_supported).toEqual(["S256"]);
+    expect(meta.token_endpoint_auth_methods_supported).toEqual(["client_secret_basic"]);
+    expect(meta.authorization_response_iss_parameter_supported).toBe(true);
+  });
+
+  test("the code comes back with the issuer (RFC 9207)", async () => {
+    const back = new URL(await authorize({}));
+    expect(back.origin + back.pathname).toBe(REDIRECT);
+    expect(back.searchParams.get("code")).toBeTruthy();
+    expect(back.searchParams.get("iss")).toBe(issuer());
+  });
+
+  test("no code without PKCE, nor with the plain method; the error says who answered", async () => {
+    const without: Record<string, string | null>[] = [{ code_challenge: null, code_challenge_method: null }, { code_challenge_method: "plain" }, { code_challenge_method: null }];
+    for (const changes of without) {
+      const back = new URL(await authorize(changes), ISSUER_ORIGIN);
+      expect(back.origin + back.pathname).toBe(REDIRECT);
+      expect(back.searchParams.get("error")).toBe("invalid_request");
+      expect(back.searchParams.get("iss")).toBe(issuer());
+      expect(back.searchParams.has("code")).toBe(false);
+    }
+  });
+
+  test("no implicit or hybrid flow: never a token or a code in the answer", async () => {
+    for (const response_type of ["token", "id_token", "code id_token", "code token"]) {
+      const location = await authorize({ response_type });
+      expect(location).not.toMatch(/[?&#](code|access_token|id_token)=/);
+      expect(location).toMatch(/[?&#]error=unsupported_response_type/);
+    }
+  });
+
+  test("the return address must match exactly: no extra slash, query, fragment, suffix or other scheme", async () => {
+    const near = [`${REDIRECT}/`, `${REDIRECT}?suite=1`, `${REDIRECT}#fin`, `${REDIRECT}x`, `${REDIRECT}/../callback`, REDIRECT.replace("http://", "https://")];
+    for (const redirect_uri of near) {
+      const location = await authorize({ redirect_uri });
+      expect(location).not.toMatch(/[?&]code=/);
+      expect(location.startsWith(redirect_uri)).toBe(false);
+    }
+  });
+
+  test("the token endpoint refuses the password grant, client_credentials and a secret sent in the body", async () => {
+    for (const grant_type of ["password", "client_credentials", "implicit"]) {
+      const res = await token({ grant_type, username: "ada@exemple.ch", password: PASSWORD, scope: "openid" });
+      expect(res.status).toBe(400);
+      expect(((await res.json()) as { error: string }).error).toBe("unsupported_grant_type");
+    }
+    // A real code, but the secret in the body (client_secret_post) instead of the header the tool registered.
+    const { body, verifier } = await signIn("ada@exemple.ch");
+    const code = new URL(body.url!).searchParams.get("code")!;
+    const res = await token({ grant_type: "authorization_code", code, code_verifier: verifier, redirect_uri: REDIRECT, client_id: "cairn", client_secret: TOOL_SECRET }, {});
+    expect(res.status).toBe(400);
+    expect(((await res.json()) as { error: string }).error).toBe("invalid_client");
+  });
+
+  test("the client the tools copy (clients/compte.ts) refuses an answer without the issuer, or from another one", async () => {
+    const { finishSignIn } = await import("../clients/compte");
+    const s = { issuer: issuer(), clientId: "cairn", clientSecret: TOOL_SECRET, redirectUri: REDIRECT };
+    const cookie = Buffer.from(JSON.stringify({ state: "etat", nonce: "n", verifier: "v", next: "/" })).toString("base64url");
+    for (const iss of [null, "https://pirate.exemple/api/auth"]) {
+      const url = new URL(REDIRECT);
+      url.searchParams.set("code", "un-code");
+      url.searchParams.set("state", "etat");
+      if (iss) url.searchParams.set("iss", iss);
+      await expect(finishSignIn(url.href, cookie, s)).rejects.toThrow("Réponse d'un autre service");
+    }
+  });
+});
+
 describe("Who may open which tool", () => {
   test("a member without access is sent to the refusal page, and no token is ever issued", async () => {
     const { body, res: answer, browser, authorizeUrl } = await signIn("bob@exemple.ch");

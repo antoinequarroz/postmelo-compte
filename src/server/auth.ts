@@ -258,6 +258,10 @@ function build() {
         loginPage: "/connexion",
         consentPage: "/autoriser",
         scopes: ["openid", "profile", "email", "offline_access"],
+        // OAuth 2.1: a code with PKCE (S256 only, required by every tool below), then refresh tokens.
+        // No implicit flow and no password grant exist in the provider; client_credentials is turned off
+        // too, since no tool signs in without a person.
+        grantTypes: ["authorization_code", "refresh_token"],
         // The tools come from the environment (src/server/tools.ts), never from the API.
         clientPrivileges: () => false,
         cachedTrustedClients: new Set(tools().map((t) => t.id)),
@@ -269,6 +273,8 @@ function build() {
         // tool. These calls carry the tool's secret (32 characters or more) or a token: nothing to guess.
         rateLimit: { token: { window: 60, max: 600 }, userinfo: { window: 60, max: 600 } },
         advertisedMetadata: {
+          // Every tool sends its secret in the Authorization header (see prepare() below).
+          token_endpoint_auth_methods_supported: ["client_secret_basic"],
           claims_supported: ["sub", "iss", "aud", "exp", "iat", "sid", "scope", "azp", "auth_time", "name", "email", "email_verified", "role", "two_factor"],
         },
         customIdTokenClaims: ({ user, metadata }) => {
