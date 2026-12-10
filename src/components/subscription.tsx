@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, PartyPopper } from "lucide-react";
+import { Icon } from "@/components/icons";
 import Link from "next/link";
 import { useState } from "react";
 import { toast } from "sonner";
@@ -35,7 +35,7 @@ export function Subscription({ company, portal, licences, welcome }: Props) {
     <Card className="flex flex-col gap-3">
       {welcome && (
         <p className="flex items-center gap-2 rounded-lg bg-accent-soft px-3 py-2 text-[13px] text-accent">
-          <PartyPopper className="size-4" />
+          <Icon name="celebrate" />
           {welcome === "essai" ? "Ton essai gratuit a commencé : tes applications sont ouvertes à ton compte." : "Merci ! Ton abonnement est enregistré. Les applications s'ouvrent dans quelques secondes."}
         </p>
       )}
@@ -60,7 +60,7 @@ export function Subscription({ company, portal, licences, welcome }: Props) {
         <Link href="/tarifs" className="inline-flex h-8 items-center rounded-lg px-2.5 text-[13px] text-ink-2 hover:bg-ink/5 hover:text-ink">Voir les formules</Link>
         {portal && (
           <Button size="sm" onClick={open} disabled={busy}>
-            Factures et paiement <ArrowUpRight className="size-3.5" />
+            Factures et paiement <Icon name="external" size="xs" />
           </Button>
         )}
       </div>

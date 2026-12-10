@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { Icon } from "@/components/icons";
 import { CONTACT_EMAIL } from "@/lib/brand";
 import type { Locale } from "@/lib/i18n";
 import { listIn } from "@/lib/site-text";
@@ -136,7 +136,7 @@ export function Faq({ apps, suite, locale = "fr" }: { apps: (SuiteApp & { catego
               <summary className="flex cursor-pointer list-none items-center gap-4 px-6 py-5 text-[17px] font-medium [&::-webkit-details-marker]:hidden">
                 <span className="flex-1">{q}</span>
                 <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[var(--glass-05)] text-ink-2 transition-[transform,background-color,color] duration-500 group-open:rotate-45 group-open:bg-accent group-open:text-accent-ink" style={{ transitionTimingFunction: "var(--ease-out)" }}>
-                  <Plus className="size-4" strokeWidth={2.2} />
+                  <Icon name="add" strokeWidth={2.2} />
                 </span>
               </summary>
               <div>

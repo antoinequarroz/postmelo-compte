@@ -1,4 +1,4 @@
-import { ArrowRight } from "lucide-react";
+import { Icon } from "@/components/icons";
 import { ProductIcon } from "@/components/product-icon";
 import type { Locale } from "@/lib/i18n";
 import { STATUS_LABEL } from "@/lib/site-text";
@@ -170,7 +170,7 @@ export function Profiles({ apps, suite, locale = "fr" }: { apps: SuiteApp[]; sui
         <Reveal delay={200} className="mt-10 flex justify-center">
           <a href="#exemple" className="group inline-flex items-center gap-2 text-[14px] font-medium text-ink-2 hover:text-ink">
             {t.week}
-            <ArrowRight className="size-4 transition-transform duration-300 group-hover:translate-x-1" />
+            <Icon name="next" className="transition-transform duration-300 group-hover:translate-x-1" />
           </a>
         </Reveal>
       </div>

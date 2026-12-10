@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, ExternalLink, Handshake, History, KeySquare, LayoutDashboard, MessageSquareQuote, Newspaper, Package, ShieldCheck, UserRound, Users } from "lucide-react";
+import { icons } from "@/components/icons";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { SuiteLogo } from "@/components/logo";
@@ -9,21 +9,21 @@ import { SUITE_NAME } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
-  { href: "/admin", label: "Tableau de bord", icon: LayoutDashboard },
-  { href: "/admin/clients", label: "Clients", icon: Building2 },
-  { href: "/admin/licences", label: "Licences", icon: KeySquare },
-  { href: "/admin/pipeline", label: "Pipeline", icon: Handshake },
-  { href: "/admin/produits", label: "Produits", icon: Package },
-  { href: "/admin/preuves", label: "Preuves sociales", icon: MessageSquareQuote },
-  { href: "/admin/blog", label: "Blog", icon: Newspaper },
-  { href: "/admin/changelog", label: "Journal des versions", icon: History },
-  { href: "/admin/journal", label: "Journal de sécurité", icon: ShieldCheck },
+  { href: "/admin", label: "Tableau de bord", icon: icons.dashboard },
+  { href: "/admin/clients", label: "Clients", icon: icons.company },
+  { href: "/admin/licences", label: "Licences", icon: icons.license },
+  { href: "/admin/pipeline", label: "Pipeline", icon: icons.deal },
+  { href: "/admin/produits", label: "Produits", icon: icons.product },
+  { href: "/admin/preuves", label: "Preuves sociales", icon: icons.testimonial },
+  { href: "/admin/blog", label: "Blog", icon: icons.article },
+  { href: "/admin/changelog", label: "Journal des versions", icon: icons.history },
+  { href: "/admin/journal", label: "Journal de sécurité", icon: icons.secure },
 ];
 
 const OTHER = [
-  { href: "/compte#personnes", label: "Personnes et accès", icon: Users },
-  { href: "/compte", label: "Mon compte", icon: UserRound },
-  { href: "/", label: "Site public", icon: ExternalLink },
+  { href: "/compte#personnes", label: "Personnes et accès", icon: icons.team },
+  { href: "/compte", label: "Mon compte", icon: icons.user },
+  { href: "/", label: "Site public", icon: icons.external },
 ];
 
 export function AdminNav({ name, id }: { name: string; id: string }) {

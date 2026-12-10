@@ -1,27 +1,16 @@
-import { Activity, Box, CalendarClock, Clapperboard, SquareKanban, Megaphone, MessagesSquare, PenTool, Pencil, Radio, StickyNote, Vault, type LucideIcon } from "lucide-react";
+import { icons, productGlyphs } from "@/components/icons";
 import { BrandIcon } from "@/components/logo";
 import { cn } from "@/lib/utils";
 
 // Products with a picto in the identity kit (public/_compte/brand/<id>/).
 const PICTOS: Record<string, string> = { lamio: "lamio", cairn: "cairn", tickup: "tickup", alfred: "alfred", metricove: "metricove", nino: "nino", maya: "maya-studio", orbi: "orbi", stickup: "stickup" };
 
-const ICONS: Record<string, LucideIcon> = {
-  lamio: MessagesSquare,
-  cairn: Vault,
-  tickup: SquareKanban,
-  alfred: CalendarClock,
-  metricove: Megaphone,
-  "postmelo-studio": Pencil,
-  nino: Clapperboard,
-  maya: Radio,
-  orbi: Activity,
-  stickup: StickyNote,
-  devsign: PenTool,
-};
+// Glyphs of the shared icon set (components/icons.tsx); Postmelo Studio is kept for old catalogue rows.
+const ICONS: Record<string, (typeof productGlyphs)[keyof typeof productGlyphs]> = { ...productGlyphs, "postmelo-studio": icons.edit };
 
 /** The bare glyph of a product, without its tile: for quiet, monochrome places. */
 export function ProductGlyph({ id, className }: { id: string; className?: string }) {
-  const Icon = ICONS[id] ?? Box;
+  const Icon = ICONS[id] ?? productGlyphs.compte;
   return <Icon aria-hidden className={cn("size-4 shrink-0", className)} strokeWidth={1.8} />;
 }
 
@@ -31,7 +20,7 @@ export function ProductGlyph({ id, className }: { id: string; className?: string
  */
 export function ProductIcon({ id, color, className, size = "md" }: { id: string; color?: string; className?: string; size?: "sm" | "md" | "lg" }) {
   if (PICTOS[id]) return <BrandIcon slug={PICTOS[id]} className={cn(size === "sm" ? "size-7" : size === "md" ? "size-10" : "size-14", className)} />;
-  const Icon = ICONS[id] ?? Box;
+  const Icon = ICONS[id] ?? productGlyphs.compte;
   const c = color || "var(--ink)";
   return (
     <span

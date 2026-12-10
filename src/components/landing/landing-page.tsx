@@ -1,4 +1,4 @@
-import { Fingerprint, KeyRound, ShieldCheck, Users } from "lucide-react";
+import { icons } from "@/components/icons";
 import { ContactForm } from "@/components/landing-contact";
 import { BeforeAfter } from "@/components/landing/before-after";
 import { Demos } from "@/components/landing/demos";
@@ -79,7 +79,7 @@ const T = {
   },
 };
 
-const ICONS = [KeyRound, Fingerprint, Users, ShieldCheck];
+const ICONS = [icons.key, icons.passkey, icons.team, icons.secure];
 
 /** Title, description and the same page in the other languages, for the head of each version. */
 export function landingMetadata(locale: Locale) {
@@ -161,7 +161,7 @@ export async function LandingPage({ locale }: { locale: Locale }) {
               <ul className="mt-10 grid gap-3 sm:grid-cols-2">
                 {t.account.points.map(({ title, text }, n) => ({ icon: ICONS[n], title, text })).map(({ icon: Icon, title, text }, n) => (
                   <Reveal as="li" key={title} delay={120 + n * 90} className="group rounded-2xl border border-line bg-[var(--glass-025)] p-5 transition-colors duration-500 hover:border-accent/30 hover:bg-[var(--glass-04)]">
-                    <span className="flex size-10 items-center justify-center rounded-xl bg-accent-soft text-accent transition-transform duration-500 group-hover:-rotate-6 group-hover:scale-110">
+                    <span className="flex size-10 items-center justify-center rounded-xl bg-accent-soft text-accent">
                       <Icon className="size-5" />
                     </span>
                     <h3 className="mt-4 text-[15px] font-medium">{title}</h3>

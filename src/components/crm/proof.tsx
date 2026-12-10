@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Pencil, Plus } from "lucide-react";
+import { Icon } from "@/components/icons";
 import { useState } from "react";
 import { Button } from "@/components/ui";
 import { FIGURE_SOURCE_LABEL, PROOF_STATUS_LABEL, PROOF_TONE } from "@/lib/crm-labels";
@@ -30,7 +30,7 @@ export function ProofAdmin({ proof, products, companies }: { proof: Proof; produ
         ))}
       </select>
       <Button size="sm" variant="ghost" aria-label="Modifier" onClick={edit}>
-        <Pencil className="size-3.5" />
+        <Icon name="edit" size="xs" />
       </Button>
       <DeleteButton compact onConfirm={() => crm.remove(kind, row.id, "Supprimé")} />
     </div>
@@ -39,7 +39,7 @@ export function ProofAdmin({ proof, products, companies }: { proof: Proof; produ
   return (
     <div className="flex flex-col gap-8 p-7 max-md:p-4">
       <a href="/#preuves" target="_blank" className="inline-flex items-center gap-1.5 self-start text-[12.5px] text-ink-3 hover:text-ink">
-        <ExternalLink className="size-3.5" /> Voir sur la page d&apos;accueil
+        <Icon name="external" size="xs" /> Voir sur la page d&apos;accueil
       </a>
 
       <Section
@@ -47,7 +47,7 @@ export function ProofAdmin({ proof, products, companies }: { proof: Proof; produ
         text="Saisis un chiffre que tu peux prouver, ou laisse le CRM le compter : il suit tout seul et se cache tant qu'il vaut zéro. Les quatre premiers affichés vont sur le site."
         add={
           <NewButton variant="secondary" title="Nouveau chiffre" fields={figureFields} record={{ source: "manuel", status: "publie", sort: next(proof.figures) }} submit="Ajouter" onSave={(d) => crm.create("figure", d, "Chiffre ajouté")}>
-            <Plus className="size-4" /> Chiffre
+            <Icon name="add" /> Chiffre
           </NewButton>
         }
       >
@@ -79,7 +79,7 @@ export function ProofAdmin({ proof, products, companies }: { proof: Proof; produ
         text="Les entreprises qui utilisent la suite et sont d'accord pour l'afficher."
         add={
           <NewButton variant="secondary" title="Nouveau logo" fields={lFields} record={{ status: "publie", sort: next(proof.logos) }} submit="Ajouter" onSave={(d) => crm.create("logo", d, "Logo ajouté")}>
-            <Plus className="size-4" /> Logo
+            <Icon name="add" /> Logo
           </NewButton>
         }
       >
@@ -115,7 +115,7 @@ export function ProofAdmin({ proof, products, companies }: { proof: Proof; produ
         text="Les mots exacts de tes clients, publiés avec leur accord. Relie-les à un client du CRM pour les retrouver sur sa fiche."
         add={
           <NewButton variant="secondary" title="Nouveau témoignage" fields={tFields} record={{ status: "publie", sort: next(proof.testimonials) }} submit="Ajouter" onSave={(d) => crm.create("testimonial", d, "Témoignage ajouté")}>
-            <Plus className="size-4" /> Témoignage
+            <Icon name="add" /> Témoignage
           </NewButton>
         }
       >

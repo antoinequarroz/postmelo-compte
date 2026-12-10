@@ -15,5 +15,14 @@ export default defineConfig([
       "react-hooks/purity": "warn",
     },
   },
+  {
+    // Charte, chapitre 14 : une icône s'appelle par son sens, via components/icons.tsx.
+    // Les maquettes des démos et du site dessinent les apps elles-mêmes et gardent leurs glyphes.
+    files: ["src/**/*.{ts,tsx}"],
+    ignores: ["src/components/icons.tsx", "src/components/demos/**", "src/components/landing/mocks.tsx", "src/components/landing/hero.tsx", "src/lib/product-pages.ts"],
+    rules: {
+      "no-restricted-imports": ["error", { paths: [{ name: "lucide-react", message: "Utilise <Icon name> ou icons de @/components/icons (charte, chapitre 14)." }] }],
+    },
+  },
   globalIgnores(["node_modules/**", ".next/**", "out/**", "build/**", "next-env.d.ts", "video/**", "design/**"]),
 ]);

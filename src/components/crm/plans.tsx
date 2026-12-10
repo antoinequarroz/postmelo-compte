@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, CreditCard, ExternalLink, Pencil, Plus, Star } from "lucide-react";
+import { Icon } from "@/components/icons";
 import { useState } from "react";
 import { Button } from "@/components/ui";
 import { money, PLAN_SCOPE_LABEL, PLAN_STATUS_LABEL, PLAN_TONE } from "@/lib/crm-labels";
@@ -19,7 +19,7 @@ export function PlanList({ plans, stripe, subscribers }: { plans: Plan[]; stripe
       <div className="flex flex-wrap items-center gap-2">
         <h2 className="text-[15px] font-medium">Formules et tarifs</h2>
         <a href="/tarifs?apercu=1" target="_blank" className="inline-flex items-center gap-1.5 text-[12.5px] text-ink-3 hover:text-ink">
-          <ExternalLink className="size-3.5" /> Aperçu de /tarifs
+          <Icon name="external" size="xs" /> Aperçu de /tarifs
         </a>
         <span className="ml-auto" />
         <NewButton
@@ -30,7 +30,7 @@ export function PlanList({ plans, stripe, subscribers }: { plans: Plan[]; stripe
           submit="Créer"
           onSave={(d) => crm.create("plan", d, "Formule créée")}
         >
-          <Plus className="size-4" /> Formule
+          <Icon name="add" /> Formule
         </NewButton>
       </div>
       <StripeBanner stripe={stripe} />
@@ -42,12 +42,12 @@ export function PlanList({ plans, stripe, subscribers }: { plans: Plan[]; stripe
                 <p className="flex flex-wrap items-center gap-2">
                   <span className="text-[15px] font-medium">{p.name}</span>
                   <Badge tone={PLAN_TONE[p.status]}>{PLAN_STATUS_LABEL[p.status]}</Badge>
-                  {!!p.highlight && <Star className="size-3.5 fill-current text-warn" aria-label="Mise en avant" />}
+                  {!!p.highlight && <Icon name="favorite" size="xs" className="fill-current text-warn" aria-label="Mise en avant" />}
                 </p>
                 <p className="mt-0.5 text-[12px] text-ink-3">{PLAN_SCOPE_LABEL[p.scope]}</p>
               </div>
               <Button size="sm" variant="ghost" aria-label="Modifier" onClick={() => setEditing(p)}>
-                <Pencil className="size-3.5" />
+                <Icon name="edit" size="xs" />
               </Button>
             </div>
             <p className="font-display text-[30px] leading-none tabular">
@@ -82,12 +82,12 @@ function StripeBanner({ stripe }: { stripe: StripeState }) {
   if (stripe.mode !== "off" && stripe.webhook)
     return (
       <p className="flex items-center gap-2 rounded-lg bg-ok/10 px-3 py-2 text-[12.5px] text-ok">
-        <Check className="size-4" /> Stripe est branché{stripe.mode === "test" ? " en mode test (aucun vrai paiement)" : ", paiements réels"}. Les licences arrivent seules dans le CRM.
+        <Icon name="confirm" /> Stripe est branché{stripe.mode === "test" ? " en mode test (aucun vrai paiement)" : ", paiements réels"}. Les licences arrivent seules dans le CRM.
       </p>
     );
   return (
     <div className="flex gap-2.5 rounded-lg border border-warn/30 bg-warn/8 px-3 py-2.5 text-[12.5px] leading-relaxed text-ink-2">
-      <CreditCard className="mt-0.5 size-4 shrink-0 text-warn" />
+      <Icon name="billing" className="mt-0.5 shrink-0 text-warn" />
       <p>
         {stripe.mode === "off" ? (
           <>Stripe n&apos;est pas encore branché : une inscription démarre l&apos;essai gratuit sans carte (licences « à l&apos;essai »), et les formules sans essai ne peuvent pas être achetées. </>

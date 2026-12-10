@@ -1,6 +1,6 @@
 "use client";
 
-import { ExternalLink, Pencil, Plus } from "lucide-react";
+import { Icon } from "@/components/icons";
 import { useState } from "react";
 import { ProductIcon } from "@/components/product-icon";
 import { Button } from "@/components/ui";
@@ -21,7 +21,7 @@ export function ProductList({ products, stats, texts = [] }: { products: Product
     <div className="flex flex-col gap-4 p-7 max-md:p-4">
       <div className="flex items-center gap-2">
         <a href="/" target="_blank" className="inline-flex items-center gap-1.5 text-[12.5px] text-ink-3 hover:text-ink">
-          <ExternalLink className="size-3.5" /> Voir la page d&apos;accueil
+          <Icon name="external" size="xs" /> Voir la page d&apos;accueil
         </a>
         <span className="ml-auto" />
         <NewButton
@@ -31,7 +31,7 @@ export function ProductList({ products, stats, texts = [] }: { products: Product
           submit="Créer"
           onSave={(d) => crm.create("product", d, "Produit créé")}
         >
-          <Plus className="size-4" /> Produit
+          <Icon name="add" /> Produit
         </NewButton>
       </div>
       {products.length === 0 ? (
@@ -55,7 +55,7 @@ export function ProductList({ products, stats, texts = [] }: { products: Product
                   </div>
                   <ProductTranslations product={p} texts={texts.filter((t) => t.product_id === p.id)} />
                   <Button size="sm" variant="ghost" aria-label="Modifier" onClick={() => setEditing(p)}>
-                    <Pencil className="size-3.5" /> Modifier
+                    <Icon name="edit" size="xs" /> Modifier
                   </Button>
                 </div>
                 <p className="text-[13px] leading-relaxed text-ink-2">{p.tagline || <span className="text-ink-3">Pas d&apos;accroche.</span>}</p>
