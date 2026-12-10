@@ -6,12 +6,20 @@ import { route } from "../src/next-navigation";
 import "./preview.css";
 
 /**
+<<<<<<< HEAD
  * Toolbar menus: the theme (system, day, night) and the app whose accent is shown.
  * A third menu sets data-motion (Réglages › Animations). The theme is set with data-theme on <html>, exactly as Réglages does in every app.
  */
 const withTheme: Decorator = (Story, ctx) => {
   const theme = ctx.globals.theme as "system" | "light" | "dark";
   const motion = ctx.globals.motion as "system" | "reduce" | "full";
+=======
+ * Two toolbar menus: the theme (system, day, night) and the app whose accent is shown.
+ * The theme is set with data-theme on <html>, exactly as Réglages does in every app.
+ */
+const withTheme: Decorator = (Story, ctx) => {
+  const theme = ctx.globals.theme as "system" | "light" | "dark";
+>>>>>>> origin/main
   const app = ACCENTS.find((a) => a.id === ctx.globals.accent) ?? ACCENTS[0];
   route.pathname = (ctx.parameters.pathname as string) ?? "/admin";
 
@@ -19,9 +27,12 @@ const withTheme: Decorator = (Story, ctx) => {
     const root = document.documentElement;
     if (theme === "system") delete root.dataset.theme;
     else root.dataset.theme = theme;
+<<<<<<< HEAD
     // Réglages › Animations, as in the apps (src/lib/motion.ts).
     if (motion === "system") delete root.dataset.motion;
     else root.dataset.motion = motion;
+=======
+>>>>>>> origin/main
 
     const media = window.matchMedia("(prefers-color-scheme: dark)");
     const apply = () => {
@@ -33,7 +44,11 @@ const withTheme: Decorator = (Story, ctx) => {
     apply();
     media.addEventListener("change", apply);
     return () => media.removeEventListener("change", apply);
+<<<<<<< HEAD
   }, [theme, motion, app]);
+=======
+  }, [theme, app]);
+>>>>>>> origin/main
 
   return (
     <>
@@ -59,6 +74,7 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+<<<<<<< HEAD
     motion: {
       description: "Réglages › Animations",
       toolbar: {
@@ -72,6 +88,8 @@ const preview: Preview = {
         dynamicTitle: true,
       },
     },
+=======
+>>>>>>> origin/main
     accent: {
       description: "Accent du logiciel",
       toolbar: {
@@ -82,14 +100,22 @@ const preview: Preview = {
       },
     },
   },
+<<<<<<< HEAD
   initialGlobals: { theme: "light", motion: "system", accent: "compte" },
+=======
+  initialGlobals: { theme: "light", accent: "compte" },
+>>>>>>> origin/main
   parameters: {
     layout: "padded",
     controls: { expanded: true },
     backgrounds: { disable: true },
     a11y: { test: "todo" },
     options: {
+<<<<<<< HEAD
       storySort: { order: ["Bienvenue", "Fondations", ["Couleurs", "Accents de la suite", "Typographie", "Forme et espace", "Mouvement", "Icônes"], "Composants", "Modèles"] },
+=======
+      storySort: { order: ["Bienvenue", "Fondations", ["Couleurs", "Accents de la suite", "Typographie", "Forme et espace", "Mouvement"], "Composants", "Modèles"] },
+>>>>>>> origin/main
     },
   },
 };
