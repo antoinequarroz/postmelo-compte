@@ -1,4 +1,4 @@
-import { Activity, Box, CalendarClock, Clapperboard, SquareKanban, Megaphone, MessagesSquare, Pencil, Radio, StickyNote, Vault, type LucideIcon } from "lucide-react";
+import { Activity, Box, CalendarClock, Clapperboard, SquareKanban, Megaphone, MessagesSquare, PenTool, Pencil, Radio, StickyNote, Vault, type LucideIcon } from "lucide-react";
 import { BrandIcon } from "@/components/logo";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +16,7 @@ const ICONS: Record<string, LucideIcon> = {
   maya: Radio,
   orbi: Activity,
   stickup: StickyNote,
+  devsign: PenTool,
 };
 
 /** The bare glyph of a product, without its tile: for quiet, monochrome places. */

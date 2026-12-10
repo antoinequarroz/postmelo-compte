@@ -11,4 +11,5 @@ export const SUITE = [
   { id: "nino", name: "Nino", description: "Régie vidéo" },
   { id: "orbi", name: "Orbi", description: "Erreurs et disponibilité" },
   { id: "stickup", name: "StickUp", description: "Tableau blanc" },
+  { id: "devsign", name: "DevSign", description: "Atelier de design" },
 ] as const;
