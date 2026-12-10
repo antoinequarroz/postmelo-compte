@@ -52,3 +52,8 @@ next-env.d.ts
 /e2e/.etat
 /test-results
 /playwright-report
+
+# Storybook (design/)
+/design/node_modules
+/design/dist
+/design/storybook-static

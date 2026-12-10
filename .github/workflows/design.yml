@@ -1,0 +1,49 @@
+name: Design system
+
+# Le Storybook de la suite (design/) : contrastes des tokens et build statique, à chaque changement
+# des tokens, des composants partagés ou du Storybook lui-même. Le build est gardé comme artefact
+# (storybook-static) pour être servi sur design.postmelo.ch (design/README.md).
+on:
+  push:
+    branches: [main]
+    paths: ["design/**", "src/app/globals.css", "src/components/**", "src/lib/**", "public/_compte/brand/**", ".github/workflows/design.yml"]
+  pull_request:
+    paths: ["design/**", "src/app/globals.css", "src/components/**", "src/lib/**", "public/_compte/brand/**", ".github/workflows/design.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  storybook:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            design/pnpm-lock.yaml
+      # Les composants du hub sont lus à leur place : ses dépendances doivent être là aussi.
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm install --frozen-lockfile
+        working-directory: design
+      - run: pnpm audit --audit-level high
+        working-directory: design
+      # Chaque texte (encres, accent de chaque logiciel) doit tenir 4.5:1, jour et nuit.
+      - run: pnpm check
+        working-directory: design
+      - run: pnpm typecheck
+        working-directory: design
+      - run: pnpm build
+        working-directory: design
+      - uses: actions/upload-artifact@v7
+        with:
+          name: storybook-static
+          path: design/dist
+          retention-days: 30
