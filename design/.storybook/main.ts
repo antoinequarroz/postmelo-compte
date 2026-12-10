@@ -11,7 +11,7 @@ const at = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 const config: StorybookConfig = {
   framework: "@storybook/react-vite",
   stories: ["../stories/**/*.mdx", "../stories/**/*.stories.tsx"],
-  addons: ["@storybook/addon-docs", "@storybook/addon-themes", "@storybook/addon-a11y"],
+  addons: ["@storybook/addon-docs", "@storybook/addon-a11y"],
   // The suite's pictos (public/<slug>/…, public/_compte/brand/…) are served as in the hub.
   staticDirs: ["../../public"],
   core: { disableTelemetry: true },
