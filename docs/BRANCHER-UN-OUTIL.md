@@ -103,3 +103,15 @@ OpenID Connect comme AppAuth. Il faudra alors déclarer un client « public » (
 ## Adresses standard
 
 Tout est annoncé à `COMPTE_URL/api/auth/.well-known/openid-configuration`. L'émetteur (`iss`) est `COMPTE_URL/api/auth`.
+
+## Règles du protocole (OAuth 2.1)
+
+Le compte refuse tout ce qui sort de ce parcours :
+
+- seulement le code d'autorisation (`response_type=code`), toujours avec PKCE `S256` ; ni flux implicite, ni mot de
+  passe envoyé par l'outil, ni `client_credentials` ;
+- l'adresse de retour doit être exactement celle déclarée : pas de barre finale, de paramètre ou de fragment en plus ;
+- le secret part dans l'en-tête `Authorization` (`client_secret_basic`), jamais dans le corps ;
+- la réponse d'autorisation porte toujours `iss` (RFC 9207). L'outil doit vérifier qu'il vaut l'émetteur, et refuser
+  la réponse s'il manque. openid-client le fait tout seul ; `clients/compte.ts` aussi depuis COMPTE-23 : un outil qui
+  en garde une copie plus ancienne doit reprendre la nouvelle.

@@ -107,7 +107,8 @@ export async function finishSignIn(callbackUrl: string, cookie: string | undefin
     throw new Error("La connexion a expiré, recommence");
   }
   if (!pending?.state || params.get("state") !== pending.state) throw new Error("La connexion a expiré, recommence");
-  if (params.get("iss") && params.get("iss") !== s.issuer) throw new Error("Réponse d'un autre service");
+  // RFC 9207: the account always says who answered. A missing or different issuer is a mix-up attack.
+  if (params.get("iss") !== s.issuer) throw new Error("Réponse d'un autre service");
   if (params.get("error")) throw new Error(params.get("error") === "access_denied" ? "Accès refusé" : "La connexion a échoué");
   const code = params.get("code");
   if (!code) throw new Error("La connexion a échoué");
