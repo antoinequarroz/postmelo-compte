@@ -1,0 +1,32 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Guides/Démarrer un logiciel" />
+
+# Démarrer un nouveau logiciel de la suite
+
+**Tout est identique aux autres apps, sauf la couleur d'accent.** Si une décision n'est pas couverte ici, copier Lamio, Cairn ou le hub, ne pas inventer.
+
+## 1. Le socle
+
+1. **Stack** : Next.js, Tailwind 4, TypeScript, pnpm. Icônes `lucide-react` via `<Icon name>`, toasts `sonner`, `clsx`.
+2. **Tokens** : copier `src/app/globals.css` du hub, puis ne changer que `--accent`, `--accent-ink`, `--accent-soft`, en jour **et** en nuit. Vérifier les contrastes dans **Fondations › Accents de la suite**.
+3. **Polices** (`layout.tsx`) : Geist, Geist Mono, Instrument Serif via `next/font/google`, variables `--font-geist-sans`, `--font-geist-mono`, `--font-display-serif`.
+4. **Thème et animations** : `src/lib/theme-script.ts` en script inline dans `<head>`, réglages Thème et Animations dans Réglages (voir **Modèles › Interfaces › Réglages**).
+5. **Composants** : copier `src/components/ui.tsx`, `icons.tsx`, `empty-art.tsx`, `src/lib/styles.ts`, `src/lib/motion.ts`. Ne pas les modifier dans l'app : on les change dans le hub, puis partout.
+6. **Toaster** : `<Toaster position="bottom-center" toastOptions={{ className: "!rounded-xl !border-line-strong !bg-surface !text-ink !shadow-card !font-sans" }} />`.
+
+## 2. L'identité
+
+7. **Picto** jour et nuit dans `public/brand/<slug>/` (128 et 1024 px), favicon, apple-touch-icon 180 px, icônes 192/512 + maskable.
+8. **Accent** ajouté dans `design/src/accents.ts` et `design/src/suite.ts` du hub : le logiciel apparaît alors dans ce Storybook, avec sa page dans **Suite**.
+9. **Catalogue** : admin du hub › Produits, couleur **identique à l'accent jour**, puis `/<id>` au filtre Caddy de postmelo.ch.
+10. **Connexion** : brancher Postmelo ID (`docs/BRANCHER-UN-OUTIL.md` du hub).
+
+## 3. Les écrans
+
+- Barre latérale 232 px, titre de page serif 28 px, un seul bouton plein par écran : **Modèles › Écran d'app**.
+- Chaque liste prévoit chargement, vide, erreur : **Modèles › Interfaces › États**.
+- ⌘K partout : **Modèles › Interfaces › Palette ⌘K**.
+- Mobile : onglets en bas, feuilles : **Modèles › Interfaces › Mobile**.
+
+Avant la sortie de bêta, passer la **Guides › Checklist avant bêta**.

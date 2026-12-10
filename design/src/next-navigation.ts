@@ -6,7 +6,8 @@ export function usePathname() {
 }
 
 export function useRouter() {
-  return { push() {}, replace() {}, refresh() {}, back() {}, forward() {}, prefetch() {} };
+  const noop = (..._args: unknown[]) => {};
+  return { push: noop, replace: noop, refresh: noop, back: noop, forward: noop, prefetch: noop };
 }
 
 export function useSearchParams() {
