@@ -12,7 +12,7 @@
   --line-strong: rgba(23, 22, 20, 0.16);
   --ink: #181715;
   --ink-2: #57544e;
-  --ink-3: #8c8880;
+  --ink-3: #6b675f;
   --accent: #12805c;
   --accent-ink: #ffffff;
   --accent-soft: rgba(18, 128, 92, 0.13);
@@ -39,7 +39,8 @@
     --line-strong: rgba(255, 252, 245, 0.14);
     --ink: #f3f1ec;
     --ink-2: #b2aea6;
-    --ink-3: #75726b;
+    --ink-3: #8c8880;
+    --danger: #ff6b6b;
     --accent: #5fd3a8;
     --accent-ink: #06251a;
     --accent-soft: rgba(95, 211, 168, 0.17);
@@ -61,7 +62,8 @@
   --line-strong: rgba(255, 252, 245, 0.14);
   --ink: #f3f1ec;
   --ink-2: #b2aea6;
-  --ink-3: #75726b;
+  --ink-3: #8c8880;
+  --danger: #ff6b6b;
   --accent: #5fd3a8;
   --accent-ink: #06251a;
   --accent-soft: rgba(95, 211, 168, 0.17);
@@ -232,7 +234,7 @@ body::before {
   --line-strong: light-dark(rgba(23, 22, 20, 0.15), rgba(255, 252, 245, 0.15));
   --ink: light-dark(#141311, #f6f4ef);
   --ink-2: light-dark(#55524b, #b6b2aa);
-  --ink-3: light-dark(#6b675f, #7b776f);
+  --ink-3: light-dark(#6b675f, #8c8880);
   --accent: light-dark(#0f7a57, #5fd3a8);
   --accent-ink: light-dark(#ffffff, #06251a);
   --accent-soft: light-dark(rgba(15, 122, 87, 0.11), rgba(95, 211, 168, 0.15));
