@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, test, vi } from "vitest";
-import { Browser, freshEnv } from "./helpers";
+import { Browser, freshEnv, provedWithTwoFactors } from "./helpers";
 
 freshEnv();
 // The limits are on only in production by default: these tests switch them on.
@@ -150,6 +150,7 @@ describe("the locks of an account", () => {
     const res = await admin.fetch("/api/auth/sign-in/email", { method: "POST", headers: { "content-type": "application/json", "x-forwarded-for": ip(500) }, body: JSON.stringify({ email: "ada@exemple.ch", password: PASSWORD }) });
     expect(res.status).toBe(200);
     db().prepare('update "user" set "twoFactorEnabled" = 1 where email = ?').run("ada@exemple.ch");
+    await provedWithTwoFactors("ada@exemple.ch");
     const clara = db().prepare('select id from "user" where email = ?').get("clara@exemple.ch") as { id: string };
     expect((await admin.post("/api/auth/admin/unban-user", { userId: clara.id })).status).toBe(200);
     expect((await signIn(auth, "clara@exemple.ch", PASSWORD, ip(402))).status).toBe(200);

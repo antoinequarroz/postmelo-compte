@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { beforeAll, describe, expect, test, vi } from "vitest";
-import { Browser, freshEnv, ISSUER_ORIGIN } from "./helpers";
+import { Browser, freshEnv, ISSUER_ORIGIN, provedWithTwoFactors } from "./helpers";
 
 freshEnv();
 // The per-address limit of the form is tested in limits.test.ts: here, many sign-ups come from one address.
@@ -43,6 +43,7 @@ beforeAll(async () => {
   admin = res.headers.getSetCookie().map((c) => c.split(";")[0]).join("; ");
   // A trusted admin: second factor on, and the code typed a moment ago.
   db().prepare('update "user" set "twoFactorEnabled" = 1 where email = ?').run("ada@exemple.ch");
+  await provedWithTwoFactors("ada@exemple.ch");
   const token = decodeURIComponent(admin.match(/compte\.session_token=([^;]+)/)![1]).split(".")[0];
   const { recentlyConfirmed } = await import("@/server/stepup");
   recentlyConfirmed({ session: { token, createdAt: new Date(0) }, user: { id: "", email: "" } });

@@ -14,6 +14,10 @@
  *   COMPTE_CLIENT_SECRET  le secret partagé (le même que <OUTIL>_CLIENT_SECRET côté compte)
  *   APP_URL               adresse publique de l'outil, ex. https://cairn.exemple.ch
  *
+ * Un outil sensible (un coffre, une admin) demande la double authentification avec
+ * startSignIn({ twoFactors: true }), ou une connexion récente avec startSignIn({ maxAge: 300 }) :
+ * finishSignIn vérifie que la réponse les respecte (person.level, person.authTime).
+ *
  * C'est le parcours standard OpenID Connect "authorization code" avec PKCE : n'importe quelle
  * bibliothèque OpenID Connect (openid-client, Auth.js, AppAuth sur iOS…) fait la même chose.
  */
@@ -24,6 +28,9 @@ export const BACKCHANNEL_PATH = "/api/auth/compte/backchannel-logout";
 /** Cookie that carries the pending sign-in between start and callback: httpOnly, SameSite=Lax, 10 minutes. */
 export const PENDING_COOKIE = "compte_pending";
 export const PENDING_MAX_AGE = 600;
+/** The levels of proof of the account (acr in the ID token): the password alone, or two factors. */
+export const ACR_1FA = "urn:postmelo:acr:1fa";
+export const ACR_2FA = "urn:postmelo:acr:2fa";
 
 export type Person = {
   /** Stable id of the person, the same in every tool. */
@@ -35,6 +42,13 @@ export type Person = {
   twoFactor: boolean;
   /** When the person last proved who they are, in seconds since 1970. */
   authTime: number;
+  /**
+   * How this sign-in was proved: 2 = two factors (password and code, or a passkey), 1 = the password
+   * alone, 0 = unknown (a session older than these levels).
+   */
+  level: 0 | 1 | 2;
+  /** The methods used (RFC 8176): pwd, otp, hwk or swk (passkey), user, mfa. */
+  amr: string[];
   /** Keep it if the tool wants "sign out everywhere": see signOutUrl. */
   idToken: string;
   /** The account session this sign-in came from: a logout token names it when that session ends. */
@@ -76,14 +90,18 @@ function endpoints(s: Settings): Promise<Endpoints> {
 const random = (bytes = 32) => Buffer.from(crypto.getRandomValues(new Uint8Array(bytes))).toString("base64url");
 const sha256 = async (value: string) => Buffer.from(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(value))).toString("base64url");
 
+type Pending = { state: string; nonce: string; verifier: string; next: string; twoFactors?: boolean; maxAge?: number; at?: number };
+
 /**
  * Step 1. Returns the address to send the browser to, and the value of the pending cookie.
- * `maxAge` (seconds) asks for a recent sign-in: older sessions must type their password again.
+ * `maxAge` (seconds) asks for a recent sign-in: older sessions must sign in again.
+ * `twoFactors` asks for two factors: a session opened with the password alone signs in again with the code
+ * or a passkey (and a person who has neither is told to add one).
  */
-export async function startSignIn(options: { maxAge?: number; next?: string } = {}, s = settings()) {
+export async function startSignIn(options: { maxAge?: number; twoFactors?: boolean; next?: string } = {}, s = settings()) {
   if (!s) throw new Error("Connexion par compte non configurée");
   const meta = await endpoints(s);
-  const pending = { state: random(), nonce: random(), verifier: random(48), next: options.next ?? "" };
+  const pending: Pending = { state: random(), nonce: random(), verifier: random(48), next: options.next ?? "", twoFactors: options.twoFactors === true, maxAge: options.maxAge, at: Math.floor(Date.now() / 1000) };
   const url = new URL(meta.authorization_endpoint);
   url.search = new URLSearchParams({
     response_type: "code",
@@ -95,6 +113,7 @@ export async function startSignIn(options: { maxAge?: number; next?: string } = 
     code_challenge: await sha256(pending.verifier),
     code_challenge_method: "S256",
     ...(options.maxAge !== undefined ? { max_age: String(options.maxAge) } : {}),
+    ...(options.twoFactors ? { acr_values: ACR_2FA } : {}),
   }).toString();
   return { url: url.href, cookie: Buffer.from(JSON.stringify(pending)).toString("base64url") };
 }
@@ -106,7 +125,7 @@ export async function startSignIn(options: { maxAge?: number; next?: string } = 
 export async function finishSignIn(callbackUrl: string, cookie: string | undefined, s = settings()): Promise<Person & { next: string }> {
   if (!s) throw new Error("Connexion par compte non configurée");
   const params = new URL(callbackUrl).searchParams;
-  let pending: { state: string; nonce: string; verifier: string; next: string };
+  let pending: Pending;
   try {
     pending = JSON.parse(Buffer.from(cookie ?? "", "base64url").toString());
   } catch {
@@ -115,7 +134,7 @@ export async function finishSignIn(callbackUrl: string, cookie: string | undefin
   if (!pending?.state || params.get("state") !== pending.state) throw new Error("La connexion a expiré, recommence");
   // RFC 9207: the account always says who answered. A missing or different issuer is a mix-up attack.
   if (params.get("iss") !== s.issuer) throw new Error("Réponse d'un autre service");
-  if (params.get("error")) throw new Error(params.get("error") === "access_denied" ? "Accès refusé" : "La connexion a échoué");
+  if (params.get("error")) throw new Error(params.get("error") === "access_denied" ? "Accès refusé" : params.get("error") === "login_required" ? "Reconnecte-toi pour continuer" : "La connexion a échoué");
   const code = params.get("code");
   if (!code) throw new Error("La connexion a échoué");
 
@@ -140,6 +159,11 @@ export async function finishSignIn(callbackUrl: string, cookie: string | undefin
   const now = Math.floor(Date.now() / 1000);
   if (claims.iss !== s.issuer || !audience.includes(s.clientId) || claims.nonce !== pending.nonce || typeof claims.exp !== "number" || claims.exp < now - 60) throw new Error("Réponse du service de compte invalide");
   if (typeof claims.sub !== "string" || typeof claims.email !== "string") throw new Error("Réponse du service de compte invalide");
+  // What was asked must be what came back (OpenID Connect Core §3.1.2.1 and §3.1.3.7, points 11 and 12).
+  const level = claims.acr === ACR_2FA ? 2 : claims.acr === ACR_1FA ? 1 : 0;
+  if (pending.twoFactors && level < 2) throw new Error("Cet outil demande une connexion avec la double authentification");
+  const authTime = typeof claims.auth_time === "number" ? claims.auth_time : null;
+  if (pending.maxAge !== undefined && (authTime === null || authTime < (pending.at ?? now) - pending.maxAge - 60)) throw new Error("Reconnecte-toi pour continuer");
 
   return {
     id: claims.sub,
@@ -147,7 +171,9 @@ export async function finishSignIn(callbackUrl: string, cookie: string | undefin
     email: claims.email,
     role: claims.role === "admin" ? "admin" : "member",
     twoFactor: claims.two_factor === true,
-    authTime: typeof claims.auth_time === "number" ? claims.auth_time : now,
+    authTime: authTime ?? now,
+    level,
+    amr: Array.isArray(claims.amr) ? claims.amr.filter((m): m is string => typeof m === "string") : [],
     idToken: id_token,
     sessionId: typeof claims.sid === "string" ? claims.sid : null,
     // Only a path of this tool, never another site.

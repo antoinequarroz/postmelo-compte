@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { beforeAll, describe, expect, test, vi } from "vitest";
-import { Browser, freshEnv, ISSUER_ORIGIN } from "./helpers";
+import { Browser, freshEnv, ISSUER_ORIGIN, provedWithTwoFactors } from "./helpers";
 
 /**
  * The protections every route must keep. A new API route makes this file fail until it is listed
@@ -156,7 +156,11 @@ beforeAll(async () => {
   noSecondFactor = await cookieOf("dan@exemple.ch");
   stale = await cookieOf("eve@exemple.ch");
   // Signed in before switching the second factor on (no code is asked then); Dan never switches it on.
-  for (const email of ["ada@exemple.ch", "cleo@exemple.ch", "eve@exemple.ch"]) db().prepare('update "user" set "twoFactorEnabled" = 1 where email = ?').run(email);
+  // (as if they had signed in with the code: what the admin requires of a session, see proof.ts)
+  for (const email of ["ada@exemple.ch", "cleo@exemple.ch", "eve@exemple.ch"]) {
+    db().prepare('update "user" set "twoFactorEnabled" = 1 where email = ?').run(email);
+    await provedWithTwoFactors(email);
+  }
   // Ada and Cléo signed in half an hour ago: past the 10 minutes, so a sensitive action needs the code.
   await signedInAgo(admin, 30);
   await signedInAgo(unconfirmed, 30);
@@ -304,7 +308,7 @@ describe("the admin pages", () => {
     // Nothing for the visitor who is not signed in: there is nobody to name.
     expect(rows.length).toBe(before + 2);
     expect(rows[1]).toMatchObject({ ok: false, actorEmail: "bob@exemple.ch", target: "/admin/journal", detail: { role: "user", twoFactor: false } });
-    expect(rows[0]).toMatchObject({ ok: false, actorEmail: "eve@exemple.ch", target: "/admin/clients", detail: { session: "plus de 12 h" } });
+    expect(rows[0]).toMatchObject({ ok: false, actorEmail: "eve@exemple.ch", target: "/admin/clients", detail: { session: "plus de 12 h ou sans double authentification" } });
   });
 });
 

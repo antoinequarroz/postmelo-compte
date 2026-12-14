@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, test } from "vitest";
-import { Browser, freshEnv } from "./helpers";
+import { Browser, freshEnv, provedWithTwoFactors } from "./helpers";
 
 freshEnv();
 
@@ -52,13 +52,15 @@ describe("the admin routes of the account service", () => {
     expect(created.status).toBe(403);
   });
 
-  test("the same admin is let in once the second factor is on", async () => {
-    // Signed in before switching it on: the rule reads the account as it is now, not as it was.
+  test("the same admin is let in once the second factor is on, with a session proved by it", async () => {
+    // Signed in before switching it on: that session never typed a code, so it does not open the admin (COMPTE-26).
     setTwoFactor("ada@exemple.ch", false);
     const browser = await signedIn("ada@exemple.ch");
     setTwoFactor("ada@exemple.ch", true);
-    const res = await browser.fetch("/api/auth/admin/list-users");
-    expect(res.status).toBe(200);
+    expect((await browser.fetch("/api/auth/admin/list-users")).status).toBe(403);
+    // Signed in with the code (here: as if).
+    await provedWithTwoFactors("ada@exemple.ch");
+    expect((await browser.fetch("/api/auth/admin/list-users")).status).toBe(200);
   });
 
   test("a member is refused, with or without a second factor", async () => {

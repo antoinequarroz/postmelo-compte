@@ -1,6 +1,6 @@
 import crypto from "node:crypto";
 import { beforeAll, describe, expect, test } from "vitest";
-import { Browser, freshEnv } from "./helpers";
+import { Browser, freshEnv, provedWithTwoFactors } from "./helpers";
 
 freshEnv();
 
@@ -73,6 +73,7 @@ describe("the audit log records security events", () => {
     const browser = new Browser(auth.handler);
     await browser.post("/api/auth/sign-in/email", { email: "ada@exemple.ch", password: PASSWORD });
     raw().prepare('update "user" set "twoFactorEnabled" = 1 where email = ?').run("ada@exemple.ch");
+    await provedWithTwoFactors("ada@exemple.ch");
     const bob = raw().prepare('select id from "user" where email = ?').get("bob@exemple.ch") as { id: string };
     const res = await browser.post("/api/auth/admin/set-role", { userId: bob.id, role: "admin" });
     expect(res.status).toBe(200);

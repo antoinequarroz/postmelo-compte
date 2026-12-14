@@ -144,6 +144,29 @@ test("se déconnecter du compte ferme aussi la session de l'outil (back-channel 
   }).toPass({ timeout: 10_000 });
 });
 
+test("un outil sensible demande deux preuves, ou une connexion faite à l'instant (COMPTE-26)", async ({ page }) => {
+  const admin = person("admin");
+  // Signed in with the code: two proofs, the vault opens without asking anything more.
+  await signIn(page, admin);
+  await page.goto(DEMO);
+  await page.getByRole("link", { name: "Se connecter avec mon compte" }).click();
+  await expect(page.locator("#preuve")).toHaveText("preuve 2 · pwd otp mfa");
+  await page.getByRole("link", { name: "Ouvrir le coffre (deux preuves)" }).click();
+  await expect(page).toHaveURL(`${DEMO}/`);
+  await expect(page.locator("#preuve")).toHaveText("preuve 2 · pwd otp mfa");
+
+  // Before a sensitive action, the tool asks for a sign-in made now: the account says why, then goes back.
+  await page.getByRole("link", { name: "Confirmer que c'est moi" }).click();
+  await expect(page).toHaveURL(/\/connexion\?/);
+  await expect(page.getByText("Cairn te demande de confirmer que c'est bien toi.")).toBeVisible();
+  await typePassword(page, admin.email, admin.password);
+  await page.getByPlaceholder("123 456").fill(await freshCode(admin.totpSecret!));
+  await page.getByRole("button", { name: "Vérifier" }).click();
+  await expect(page).toHaveURL(`${DEMO}/`);
+  await expect(page.getByRole("heading", { name: `Bonjour ${admin.name}` })).toBeVisible();
+  await expect(page.locator("#preuve")).toHaveText("preuve 2 · pwd otp mfa");
+});
+
 test("l'outil refermé : plus de connexion, et ses jetons ne se renouvellent plus", async ({ page }) => {
   await setToolForMember(page, "Lamio", false);
 

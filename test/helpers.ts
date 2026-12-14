@@ -39,3 +39,14 @@ export class Browser {
     return this.fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(json) });
   }
 }
+
+/**
+ * Marks every open session of this person as proved with two factors, as a sign-in with the code
+ * would have (src/server/proof.ts). For the tests that switch the second factor on in the database.
+ */
+export async function provedWithTwoFactors(email: string) {
+  const { db } = await import("@/server/db");
+  const { AMR, recordProof } = await import("@/server/proof");
+  const sessions = db().prepare('select s."id" as id from "session" s join "user" u on u."id" = s."userId" where u."email" = ?').all(email) as { id: string }[];
+  for (const s of sessions) recordProof(s.id, AMR.passwordAndCode);
+}

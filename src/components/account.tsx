@@ -82,7 +82,7 @@ function AdminLocked() {
   );
 }
 
-/** The admin needs a sign-in from the last 12 hours: one click signs out and back to the sign-in page. */
+/** The admin needs a sign-in from the last 12 hours, with two factors: one click signs out and back to the sign-in page. */
 function AdminExpired() {
   const again = async () => {
     await authClient.signOut();
@@ -92,7 +92,7 @@ function AdminExpired() {
     <Card role="status" className="flex flex-col gap-3 border-warn/60">
       <div className="flex items-start gap-3">
         <Icon name="secure" size="lg" className="mt-0.5 shrink-0 text-warn" />
-        <Title hint="Pour protéger le CRM et les comptes, l'admin demande une connexion de moins de 12 heures. Tes outils restent ouverts ; seul l'admin attend que tu te reconnectes.">
+        <Title hint="Pour protéger le CRM et les comptes, l'admin demande une connexion de moins de 12 heures, faite avec ta double authentification (le code de ton application ou une clé d'accès). Tes outils restent ouverts ; seul l'admin attend que tu te reconnectes.">
           Reconnecte-toi pour ouvrir l&apos;admin
         </Title>
       </div>

@@ -50,7 +50,7 @@ import { finishSignIn, PENDING_COOKIE } from "@/server/compte";
 export async function GET(req: Request) {
   try {
     const person = await finishSignIn(req.url, (await cookies()).get(PENDING_COOKIE)?.value);
-    // person = { id, name, email, role: "admin" | "member", twoFactor, authTime, idToken, next }
+    // person = { id, name, email, role: "admin" | "member", twoFactor, authTime, level, amr, idToken, sessionId, next }
     // Ici : retrouver ou créer le compte local par person.id (ou par e-mail), puis ouvrir la session de l'outil.
   } catch (error) {
     // Retour à la page de connexion de l'outil avec (error as Error).message
@@ -71,17 +71,46 @@ Pense à exclure `/api/auth/compte` du middleware qui protège l'outil, comme po
 | `role` | `admin` ou `member`, comme dans Lamio |
 | `twoFactor` | `true` si le compte est protégé par une double authentification |
 | `authTime` | Quand la personne a prouvé son identité pour la dernière fois |
+| `level` | Comment cette connexion a été prouvée : `2` deux preuves, `1` le mot de passe seul, `0` inconnu (voir plus bas) |
+| `amr` | Les moyens utilisés (RFC 8176) : `pwd`, `otp`, `hwk` ou `swk` (clé d'accès), `user`, `mfa` |
 
 Le service refuse de donner une identité à un outil qui n'est pas ouvert à la personne. L'outil n'a donc pas à vérifier les droits d'accès.
 
-## Le cas de Cairn (coffre de clés)
+## Niveaux de preuve et reconnexion à la demande
 
-Cairn doit continuer d'exiger une double authentification :
+Chaque session du compte retient comment la personne a prouvé son identité. L'ID token le dit à l'outil
+(OpenID Connect Core §2) :
 
-- si `person.twoFactor` est `true`, le compte l'a déjà exigée : Cairn peut ouvrir ;
-- sinon, Cairn demande son propre code, comme aujourd'hui.
+| `acr` | `amr` | Connexion |
+| --- | --- | --- |
+| `urn:postmelo:acr:2fa` | `pwd otp mfa` | mot de passe et code de l'application (ou code de secours) |
+| `urn:postmelo:acr:2fa` | `hwk user mfa` ou `swk user mfa` | clé d'accès, vérifiée par l'appareil (empreinte, visage ou code) ; `swk` si elle est synchronisée entre appareils |
+| `urn:postmelo:acr:2fa` | `pwd mfa` | mot de passe sur un appareil de confiance : le code y a été tapé il y a moins de 30 jours |
+| `urn:postmelo:acr:1fa` | `pwd` | mot de passe seul (compte sans double authentification) |
+| `0` | (absent) | inconnu : session ouverte avant ces niveaux, ou admin qui agit à la place d'un membre |
 
-Pour une action sensible, `startSignIn({ maxAge: 300 })` oblige à s'être reconnecté dans les cinq dernières minutes.
+`person.twoFactor` dit seulement que le compte a une double authentification. Pour savoir si *cette* connexion l'a utilisée, lire `person.level`.
+
+**Demander deux preuves.** `startSignIn({ twoFactors: true })` (paramètre standard `acr_values=urn:postmelo:acr:2fa`,
+ou une demande `claims` avec `"acr": { "essential": true, "values": [...] }`). Une session plus faible se reconnecte,
+et la page de connexion dit pourquoi. Une personne sans code ni clé d'accès arrive sur une page qui lui explique
+comment en ajouter une, et l'outil ne reçoit rien. Avec `prompt=none`, l'outil reçoit l'erreur `login_required`.
+`finishSignIn` vérifie de son côté que la réponse a bien le niveau demandé.
+
+**Exiger deux preuves pour tout l'outil.** Côté compte, `<OUTIL>_TWO_FACTOR=1` (par exemple `CAIRN_TWO_FACTOR=1`) :
+le compte n'ouvre l'outil qu'à une session à deux preuves, quoi que l'outil demande, et refuse de renouveler les
+jetons d'une session plus faible (par exemple ouverte avant la règle).
+
+**Demander une connexion récente.** `startSignIn({ maxAge: 300 })` oblige à s'être connecté dans les cinq dernières minutes ;
+`maxAge: 0` (ou `prompt=login`) redemande toujours. `authTime` donne alors l'heure de cette nouvelle connexion, et `finishSignIn` la vérifie.
+
+### Le cas de Cairn (coffre de clés)
+
+Cairn demande `startSignIn({ twoFactors: true })` et ouvre le coffre si `person.level === 2`, sans redemander son
+propre code : la double vérification de Cairn n'est plus utile. Côté compte, `CAIRN_TWO_FACTOR=1` ferme la porte
+même à une ancienne version de Cairn. Pour une action sensible (exporter le coffre), `startSignIn({ twoFactors: true, maxAge: 300 })`.
+
+L'admin du compte suit la même règle : il ne s'ouvre qu'à une session de moins de 12 heures ouverte avec deux preuves.
 
 ## Se déconnecter partout
 
