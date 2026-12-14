@@ -4,6 +4,9 @@ import { beforeAll, describe, expect, test } from "vitest";
 import { Browser, freshEnv, ISSUER_ORIGIN, TOOL_SECRET, TOOL_URL } from "./helpers";
 
 freshEnv();
+// Cairn listens for back-channel logout; what the account sends it lands in `logoutPosts` (see beforeAll).
+process.env.CAIRN_BACKCHANNEL_LOGOUT = "1";
+const logoutPosts: string[] = [];
 
 type Auth = Awaited<ReturnType<typeof import("@/server/auth").getAuth>>;
 let auth: Auth;
@@ -32,6 +35,19 @@ beforeAll(async () => {
     [oidc.customFetch]: (url, options) => auth.handler(new Request(url, options as RequestInit)),
   });
   config[oidc.customFetch] = (url, options) => auth.handler(new Request(url, options as RequestInit));
+
+  // The network, for the account's own calls and for clients/compte.ts: the account answers itself,
+  // and the tool's back-channel route records what it receives.
+  const real = globalThis.fetch;
+  globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+    const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+    if (url.startsWith(ISSUER_ORIGIN)) return auth.handler(new Request(url, init));
+    if (url === `${TOOL_URL}/api/auth/compte/backchannel-logout`) {
+      logoutPosts.push(String(init?.body ?? ""));
+      return new Response(null, { status: 200 });
+    }
+    return real(input, init);
+  }) as typeof fetch;
 });
 
 /** What a tool does to start a sign-in, then what the browser does on the login page. */
@@ -303,6 +319,14 @@ describe("A tool's tokens do not outlive the account session", () => {
     expect(renewed.claims()?.sub).toBe(ids.lea);
   });
 
+  test("a refused password change leaves the tool's tokens alone", async () => {
+    const here = await toolSession();
+    const res = await here.browser.post("/api/auth/change-password", { currentPassword: "pas-le-bon-mot-de-passe", newPassword: "un-autre-bon-mot-de-passe" });
+    expect(res.ok).toBe(false);
+    const renewed = await oidc.refreshTokenGrant(config, here.tokens.refresh_token!);
+    expect(renewed.claims()?.sub).toBe(ids.lea);
+  });
+
   test("a new password ends every tool token of the account", async () => {
     const here = await toolSession();
     const other = await toolSession();
@@ -324,5 +348,68 @@ describe("A tool's tokens do not outlive the account session", () => {
     expect(dropToolTokens(ids.lea, "all")).toBeGreaterThan(0);
     await expect(oidc.refreshTokenGrant(config, one.tokens.refresh_token!)).rejects.toThrow();
     await expect(oidc.refreshTokenGrant(config, two.tokens.refresh_token!)).rejects.toThrow();
+  });
+});
+
+describe("Short tokens, used once, and the tools told when a session ends (COMPTE-24)", () => {
+  const issuerUrl = () => config.serverMetadata().issuer;
+  const toolSettings = () => ({ issuer: issuerUrl(), clientId: "cairn", clientSecret: TOOL_SECRET, redirectUri: REDIRECT });
+
+  async function toolTokens(email = "ada@exemple.ch") {
+    const { browser, body, verifier, state, nonce } = await signIn(email);
+    const tokens = await oidc.authorizationCodeGrant(config, new URL(body.url!), { pkceCodeVerifier: verifier, expectedState: state, expectedNonce: nonce });
+    return { browser, tokens };
+  }
+
+  test("an access token and an ID token last 10 minutes", async () => {
+    const { tokens } = await toolTokens();
+    expect(tokens.expires_in).toBe(600);
+    const claims = tokens.claims()!;
+    expect(claims.exp - claims.iat).toBe(600);
+  });
+
+  test("a refresh token works once; used again, every token of that tool for the person ends, and it is logged", async () => {
+    const { listAudit } = await import("@/server/audit");
+    const { tokens } = await toolTokens();
+    const first = tokens.refresh_token!;
+    const renewed = await oidc.refreshTokenGrant(config, first);
+    expect(renewed.refresh_token).toBeTruthy();
+    expect(renewed.refresh_token).not.toBe(first);
+
+    // Someone replays the first one: refused, and the new one held by the tool is dead too.
+    await expect(oidc.refreshTokenGrant(config, first)).rejects.toThrow();
+    await expect(oidc.refreshTokenGrant(config, renewed.refresh_token!)).rejects.toThrow();
+    const logged = listAudit({ action: "outil.jeton-rejoue" });
+    expect(logged.length).toBeGreaterThanOrEqual(1);
+    expect(logged[0]).toMatchObject({ actorId: ids.ada, actorEmail: "ada@exemple.ch", target: "cairn", ok: false });
+  });
+
+  test("a tool can revoke its tokens (RFC 7009)", async () => {
+    const { tokens } = await toolTokens();
+    await oidc.tokenRevocation(config, tokens.refresh_token!);
+    await expect(oidc.refreshTokenGrant(config, tokens.refresh_token!)).rejects.toThrow();
+    // Revoking a token the account does not know is not an error (RFC 7009 §2.2).
+    await expect(oidc.tokenRevocation(config, "un-jeton-qui-n-existe-pas")).resolves.toBeUndefined();
+  });
+
+  test("signing out sends the tool a signed logout token naming the session, that clients/compte.ts accepts once", async () => {
+    const { readLogoutToken } = await import("../clients/compte");
+    const { browser, tokens } = await toolTokens();
+    const sid = tokens.claims()!.sid;
+    expect(sid).toBeTruthy();
+    logoutPosts.length = 0;
+    const res = await browser.post("/api/auth/sign-out", {});
+    expect(res.ok).toBe(true);
+    await expect.poll(() => logoutPosts.length).toBe(1);
+
+    const ended = await readLogoutToken(logoutPosts[0]!, toolSettings());
+    expect(ended).toEqual({ personId: ids.ada, sessionId: sid });
+    // The same token again, a forged one, or one meant for another tool: refused.
+    await expect(readLogoutToken(logoutPosts[0]!, toolSettings())).rejects.toThrow("déjà utilisé");
+    const [head, payload] = new URLSearchParams(logoutPosts[0]!).get("logout_token")!.split(".");
+    const forged = { ...JSON.parse(Buffer.from(payload!, "base64url").toString()), jti: "autre", sid: "une-autre-session" };
+    await expect(readLogoutToken(`logout_token=${head}.${Buffer.from(JSON.stringify(forged)).toString("base64url")}.AAAA`, toolSettings())).rejects.toThrow("signature");
+    await expect(readLogoutToken(logoutPosts[0]!, { ...toolSettings(), clientId: "lamio" })).rejects.toThrow();
+    await expect(readLogoutToken("logout_token=n-importe-quoi", toolSettings())).rejects.toThrow();
   });
 });

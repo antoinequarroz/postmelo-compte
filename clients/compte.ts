@@ -4,6 +4,9 @@
  *
  *   GET /api/auth/compte/start     → const { url, cookie } = await startSignIn(); pose le cookie, redirige vers url
  *   GET /api/auth/compte/callback  → const person = await finishSignIn(req.url, cookie); ouvre la session de l'outil
+ *   POST /api/auth/compte/backchannel-logout (facultatif) → const ended = await readLogoutToken(await req.text());
+ *        ferme les sessions de l'outil ouvertes avec ended.sessionId, puis répond 200. Côté compte :
+ *        <OUTIL>_BACKCHANNEL_LOGOUT=1.
  *
  * Variables de l'outil :
  *   COMPTE_URL            adresse du service de compte, ex. https://compte.exemple.ch
@@ -17,6 +20,7 @@
 
 export const START_PATH = "/api/auth/compte/start";
 export const CALLBACK_PATH = "/api/auth/compte/callback";
+export const BACKCHANNEL_PATH = "/api/auth/compte/backchannel-logout";
 /** Cookie that carries the pending sign-in between start and callback: httpOnly, SameSite=Lax, 10 minutes. */
 export const PENDING_COOKIE = "compte_pending";
 export const PENDING_MAX_AGE = 600;
@@ -33,10 +37,12 @@ export type Person = {
   authTime: number;
   /** Keep it if the tool wants "sign out everywhere": see signOutUrl. */
   idToken: string;
+  /** The account session this sign-in came from: a logout token names it when that session ends. */
+  sessionId: string | null;
 };
 
 type Settings = { issuer: string; clientId: string; clientSecret: string; redirectUri: string };
-type Endpoints = { authorization_endpoint: string; token_endpoint: string; end_session_endpoint?: string; issuer: string };
+type Endpoints = { authorization_endpoint: string; token_endpoint: string; end_session_endpoint?: string; jwks_uri?: string; issuer: string };
 
 const trim = (value: string | undefined) => (value ?? "").trim().replace(/\/+$/, "");
 
@@ -143,6 +149,7 @@ export async function finishSignIn(callbackUrl: string, cookie: string | undefin
     twoFactor: claims.two_factor === true,
     authTime: typeof claims.auth_time === "number" ? claims.auth_time : now,
     idToken: id_token,
+    sessionId: typeof claims.sid === "string" ? claims.sid : null,
     // Only a path of this tool, never another site.
     next: /^\/(?![/\\])/.test(pending.next) ? pending.next : "/",
   };
@@ -156,4 +163,70 @@ export async function signOutUrl(idToken: string, s = settings()) {
   const url = new URL(meta.end_session_endpoint);
   url.search = new URLSearchParams({ id_token_hint: idToken, client_id: s.clientId, post_logout_redirect_uri: s.redirectUri.slice(0, -CALLBACK_PATH.length) }).toString();
   return url.href;
+}
+
+/** What a logout token says: this person's account session has ended, so the tool's sessions from it end too. */
+export type EndedSession = { personId: string | null; sessionId: string | null };
+
+const LOGOUT_EVENT = "http://schemas.openid.net/event/backchannel-logout";
+const ALGORITHMS: Record<string, { import: AlgorithmIdentifier | EcKeyImportParams | RsaHashedImportParams; verify: AlgorithmIdentifier | EcdsaParams }> = {
+  EdDSA: { import: { name: "Ed25519" }, verify: { name: "Ed25519" } },
+  ES256: { import: { name: "ECDSA", namedCurve: "P-256" }, verify: { name: "ECDSA", hash: "SHA-256" } },
+  RS256: { import: { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, verify: { name: "RSASSA-PKCS1-v1_5" } },
+};
+let keys: { issuer: string; at: number; set: Promise<JsonWebKey[]> } | null = null;
+const seen = new Map<string, number>();
+
+async function signingKeys(s: Settings, fresh = false) {
+  if (fresh || keys?.issuer !== s.issuer || Date.now() - keys.at > 3600_000) {
+    const set = endpoints(s).then(async (meta) => {
+      if (!meta.jwks_uri) throw new Error("Le service de compte ne publie pas ses clés");
+      const res = await fetch(meta.jwks_uri, { signal: AbortSignal.timeout(8000) });
+      if (!res.ok) throw new Error(`Clés du service de compte injoignables (${res.status})`);
+      return ((await res.json()) as { keys?: JsonWebKey[] }).keys ?? [];
+    });
+    set.catch(() => (keys = null));
+    keys = { issuer: s.issuer, at: Date.now(), set };
+  }
+  return keys.set;
+}
+
+/**
+ * Back-channel logout: reads the body the account POSTs (logout_token=…) and checks it fully, since anyone
+ * can call this route: signature by a key of the account, issuer, audience, age, event, no nonce, used once.
+ * Throws when anything is off: answer 400 then. Otherwise end the tool's sessions it names and answer 200.
+ */
+export async function readLogoutToken(body: string, s = settings()): Promise<EndedSession> {
+  if (!s) throw new Error("Connexion par compte non configurée");
+  const token = new URLSearchParams(body).get("logout_token") ?? "";
+  const [head, payload, signature] = token.split(".");
+  if (!head || !payload || !signature) throw new Error("Jeton de déconnexion illisible");
+  const header = JSON.parse(Buffer.from(head, "base64url").toString()) as { alg?: string; kid?: string };
+  const algorithm = ALGORITHMS[header.alg ?? ""];
+  if (!algorithm) throw new Error("Jeton de déconnexion : signature non prise en charge");
+
+  // A key the tool has not seen yet (the account rotated its keys): fetch the set again, once.
+  let jwk = (await signingKeys(s)).find((k) => (k as { kid?: string }).kid === header.kid);
+  if (!jwk) jwk = (await signingKeys(s, true)).find((k) => (k as { kid?: string }).kid === header.kid);
+  if (!jwk) throw new Error("Jeton de déconnexion signé par une clé inconnue");
+  const key = await crypto.subtle.importKey("jwk", jwk, algorithm.import, false, ["verify"]);
+  const valid = await crypto.subtle.verify(algorithm.verify, key, Buffer.from(signature, "base64url"), new TextEncoder().encode(`${head}.${payload}`));
+  if (!valid) throw new Error("Jeton de déconnexion : signature invalide");
+
+  const claims = JSON.parse(Buffer.from(payload, "base64url").toString()) as Record<string, unknown>;
+  const audience = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+  const now = Math.floor(Date.now() / 1000);
+  const events = claims.events as Record<string, unknown> | undefined;
+  if (claims.iss !== s.issuer || !audience.includes(s.clientId)) throw new Error("Jeton de déconnexion d'un autre service");
+  if (typeof claims.iat !== "number" || claims.iat > now + 60 || claims.iat < now - 300) throw new Error("Jeton de déconnexion trop ancien");
+  if (typeof claims.exp === "number" && claims.exp < now - 60) throw new Error("Jeton de déconnexion expiré");
+  if (!events || typeof events[LOGOUT_EVENT] !== "object" || "nonce" in claims) throw new Error("Ce n'est pas un jeton de déconnexion");
+  if (typeof claims.sid !== "string" && typeof claims.sub !== "string") throw new Error("Jeton de déconnexion sans session");
+  if (typeof claims.jti !== "string") throw new Error("Jeton de déconnexion sans identifiant");
+  // Used once: a copy sent again is refused.
+  for (const [jti, until] of seen) if (until < now) seen.delete(jti);
+  if (seen.has(claims.jti)) throw new Error("Jeton de déconnexion déjà utilisé");
+  seen.set(claims.jti, now + 600);
+
+  return { personId: typeof claims.sub === "string" ? claims.sub : null, sessionId: typeof claims.sid === "string" ? claims.sid : null };
 }

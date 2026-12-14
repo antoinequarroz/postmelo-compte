@@ -5,7 +5,7 @@
  *     node --experimental-strip-types exemples/outil-demo.ts
  */
 import http from "node:http";
-import { CALLBACK_PATH, finishSignIn, PENDING_COOKIE, PENDING_MAX_AGE, signOutUrl, START_PATH, startSignIn, type Person } from "../clients/compte.ts";
+import { BACKCHANNEL_PATH, CALLBACK_PATH, finishSignIn, PENDING_COOKIE, PENDING_MAX_AGE, readLogoutToken, signOutUrl, START_PATH, startSignIn, type Person } from "../clients/compte.ts";
 
 const sessions = new Map<string, Person>();
 const cookie = (req: http.IncomingMessage, name: string) =>
@@ -21,6 +21,21 @@ const port = Number(new URL(process.env.APP_URL ?? "http://localhost:4000").port
 http
   .createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", process.env.APP_URL ?? "http://localhost:4000");
+    // The account says a session ended: close this tool's sessions that came from it.
+    if (url.pathname === BACKCHANNEL_PATH && req.method === "POST") {
+      let body = "";
+      for await (const chunk of req) body += chunk;
+      try {
+        const ended = await readLogoutToken(body);
+        for (const [id, person] of sessions) {
+          if (ended.sessionId ? person.sessionId === ended.sessionId : person.id === ended.personId) sessions.delete(id);
+        }
+        res.writeHead(200, { "Cache-Control": "no-store" });
+      } catch {
+        res.writeHead(400, { "Cache-Control": "no-store" });
+      }
+      return res.end();
+    }
     try {
       if (url.pathname === START_PATH) {
         const start = await startSignIn();

@@ -75,6 +75,7 @@ jobs:
           docker logs compte-ci | tail -20
       # Les parcours de connexion, dans un vrai navigateur, contre cette image même : premier compte et
       # double authentification, invitation, clé d'accès, ouverture d'un outil (OpenID Connect), sorties.
+      # Réseau de l'hôte : le compte appelle Cairn lui-même (déconnexion back-channel sur localhost:3300).
       # Une base vide, et deux outils d'essai : Lamio (e2e/outil.mjs) et Cairn (exemples/outil-demo.ts,
       # sur clients/compte.ts que copient les outils). Mêmes variables que compteEnv dans playwright.config.ts.
       - name: Conteneur des tests de bout en bout
@@ -84,8 +85,8 @@ jobs:
           docker run -d --name compte-e2e --read-only --tmpfs /tmp --tmpfs /app/.next/cache:uid=1001,gid=1001 -v compte-e2e-data:/data \
             -e COMPTE_URL=http://localhost:3100 -e AUTH_SECRET=e2e-secret-e2e-secret-e2e-secret-e2e-secret \
             -e LAMIO_URL=http://localhost:3200 -e LAMIO_CLIENT_SECRET=secret-de-test-e2e-secret-de-test-e2e \
-            -e CAIRN_URL=http://localhost:3300 -e CAIRN_CLIENT_SECRET=secret-de-demo-e2e-secret-de-demo-e2e \
-            -p 3100:3000 "$IMAGE"
+            -e CAIRN_URL=http://localhost:3300 -e CAIRN_CLIENT_SECRET=secret-de-demo-e2e-secret-de-demo-e2e -e CAIRN_BACKCHANNEL_LOGOUT=1 \
+            --network host -e PORT=3100 "$IMAGE"
           for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:3100/api/demarrage && break; sleep 2; done
           curl -fsS -o /dev/null http://localhost:3100/api/demarrage || { docker logs compte-e2e | tail -50; exit 1; }
       - uses: pnpm/action-setup@v6

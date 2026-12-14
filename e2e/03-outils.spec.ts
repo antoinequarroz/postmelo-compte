@@ -124,6 +124,26 @@ test("le client que copient les outils (clients/compte.ts) : refus, connexion, d
   await expect(page).toHaveURL(/\/connexion$/);
 });
 
+test("se déconnecter du compte ferme aussi la session de l'outil (back-channel logout)", async ({ page }) => {
+  // The admin signs in to Cairn, then signs out of the account, not of the tool.
+  await page.goto(DEMO);
+  await page.getByRole("link", { name: "Se connecter avec mon compte" }).click();
+  const admin = person("admin");
+  await typePassword(page, admin.email, admin.password);
+  await page.getByPlaceholder("123 456").fill(await freshCode(admin.totpSecret!));
+  await page.getByRole("button", { name: "Vérifier" }).click();
+  await expect(page.getByRole("heading", { name: `Bonjour ${admin.name}` })).toBeVisible();
+
+  await page.goto("/compte");
+  await page.getByRole("button", { name: "Se déconnecter" }).click();
+  await expect(page).toHaveURL(/\/connexion$/);
+  // The account told Cairn: its session is gone, without the tool doing anything.
+  await expect(async () => {
+    await page.goto(DEMO);
+    await expect(page.getByRole("link", { name: "Se connecter avec mon compte" })).toBeVisible({ timeout: 1000 });
+  }).toPass({ timeout: 10_000 });
+});
+
 test("l'outil refermé : plus de connexion, et ses jetons ne se renouvellent plus", async ({ page }) => {
   await setToolForMember(page, "Lamio", false);
 
