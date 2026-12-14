@@ -27,6 +27,8 @@ const compteEnv = {
   LAMIO_CLIENT_SECRET: OUTIL_SECRET,
   CAIRN_URL: DEMO_URL,
   CAIRN_CLIENT_SECRET: DEMO_SECRET,
+  // Cairn (the demo tool on clients/compte.ts) listens for back-channel logout.
+  CAIRN_BACKCHANNEL_LOGOUT: "1",
 };
 
 export default defineConfig({

@@ -34,6 +34,34 @@ export const ADMIN_SESSION_EXPIRED = "Ta session admin a plus de 12 heures : rec
 /** Admin routes that change who can do what: they also need the code typed in the last minutes. */
 const SENSITIVE_ADMIN_PATHS = new Set(["/admin/create-user", "/admin/update-user", "/admin/set-role", "/admin/remove-user", "/admin/set-user-password", "/admin/impersonate-user", "/admin/ban-user"]);
 
+/**
+ * The error a route answered with, if any. The OAuth provider throws its own copy of APIError (from
+ * better-call), so `instanceof` misses it: look at the shape instead.
+ */
+function errorOf(returned: unknown): { statusCode: number; body?: unknown } | null {
+  if (!returned || typeof returned !== "object" || !("statusCode" in returned)) return null;
+  const statusCode = Number((returned as { statusCode: unknown }).statusCode);
+  return statusCode >= 400 ? { statusCode, body: (returned as { body?: unknown }).body } : null;
+}
+
+/** Lifetime of a tool's access token and ID token. */
+export const ACCESS_TOKEN_SECONDS = 600;
+
+/**
+ * Before the provider answers a refresh: is this refresh token one that was already used? The provider
+ * stores tokens as the SHA-256 of their value (base64url), and marks a used one as revoked.
+ */
+function noteRefreshTokenReplay(body: Record<string, unknown> | undefined, headers: Headers | undefined) {
+  if (body?.grant_type !== "refresh_token" || typeof body.refresh_token !== "string") return;
+  const stored = crypto.createHash("sha256").update(body.refresh_token).digest("base64url");
+  const row = db().prepare(`select "userId", "clientId", "revoked" from "oauthRefreshToken" where "token" = ?`).get(stored) as
+    | { userId: string | null; clientId: string; revoked: string | number | null }
+    | undefined;
+  if (!row?.revoked || !row.userId) return;
+  const person = db().prepare(`select "email" from "user" where "id" = ?`).get(row.userId) as { email: string } | undefined;
+  audit({ action: "outil.jeton-rejoue", ok: false, actorId: row.userId, actorEmail: person?.email, target: row.clientId, detail: { suite: "tous les jetons de l'outil pour ce compte sont révoqués" }, headers });
+}
+
 const refusal = (toolId: string) => `${baseUrl()}/refus?outil=${toolId}`;
 
 /** What each route of Better Auth means in the audit log (routes not listed are not logged). */
@@ -219,6 +247,13 @@ function build() {
           if (ctx.request) pendingTries.set(ctx.request, reserved.id);
           return;
         }
+        // A refresh token used a second time: someone holds a copy. The provider then ends every token of
+        // that tool for the person (RFC 9700 §4.14.2); this records it, so that the admin sees it and the
+        // person can be told (COMPTE-11).
+        if (ctx.path === "/oauth2/token") {
+          noteRefreshTokenReplay(ctx.body as Record<string, unknown> | undefined, ctx.headers);
+          return;
+        }
         // The admin plugin's routes (people, roles, sessions of others) need an admin protected by a second factor.
         if (ctx.path.startsWith("/admin/")) {
           const session = await getSessionFromCtx(ctx);
@@ -258,6 +293,10 @@ function build() {
         loginPage: "/connexion",
         consentPage: "/autoriser",
         scopes: ["openid", "profile", "email", "offline_access"],
+        // Short-lived tokens: a stolen access token is worth 10 minutes. The tool renews it with its refresh
+        // token, which works once only: each renewal gives a new one, and the old one is revoked.
+        accessTokenExpiresIn: ACCESS_TOKEN_SECONDS,
+        idTokenExpiresIn: ACCESS_TOKEN_SECONDS,
         // OAuth 2.1: a code with PKCE (S256 only, required by every tool below), then refresh tokens.
         // No implicit flow and no password grant exist in the provider; client_credentials is turned off
         // too, since no tool signs in without a person.
@@ -300,6 +339,19 @@ function build() {
             { matcher: (ctx) => !!ctx.path && LIFTS_LOCKS.has(ctx.path), handler: createAuthMiddleware(async (ctx) => liftLocks(ctx)) },
             { matcher: (ctx) => !!ctx.path && ctx.path in AUTH_EVENTS, handler: createAuthMiddleware(async (ctx) => auditAuthEvent(ctx)) },
             { matcher: (ctx) => !!ctx.path && ctx.path in ENDS_TOOL_TOKENS, handler: createAuthMiddleware(async (ctx) => endToolTokens(ctx)) },
+            // RFC 7009 §2.2: revoking a token that is unknown, already revoked or already expired is a success
+            // (the provider answers 400). The tool must not learn which tokens exist, and its sign-out goes on.
+            {
+              matcher: (ctx) => ctx.path === "/oauth2/revoke",
+              handler: createAuthMiddleware(async (ctx) => {
+                const returned = errorOf(ctx.context.returned);
+                if (returned?.statusCode !== 400) return;
+                const body = returned.body as { error?: string; error_description?: string } | undefined;
+                if (body?.error === "invalid_request" && /\b(not found|revoked|expired)\b/.test(body.error_description ?? ""))
+                  // A Response, since an object answer would keep the error's status.
+                  return new Response("{}", { status: 200, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+              }),
+            },
           ],
         },
       },
@@ -336,6 +388,9 @@ async function prepare(auth: Auth) {
       skipConsent: true,
       enableEndSession: true,
       requirePKCE: true,
+      // Back-channel logout, for the tools that listen (see tools.ts). The token then always carries the sid.
+      backchannelLogoutUri: t.backchannelLogoutUri,
+      backchannelLogoutSessionRequired: t.backchannelLogoutUri !== null,
       metadata: JSON.stringify({ tool: t.id }),
       updatedAt: new Date(),
     };

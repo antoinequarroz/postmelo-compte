@@ -87,6 +87,20 @@ Pour une action sensible, `startSignIn({ maxAge: 300 })` oblige à s'être recon
 
 `signOutUrl(person.idToken)` donne l'adresse qui ferme aussi la session du compte. Sans elle, « se déconnecter » ne quitte que l'outil.
 
+### Et dans l'autre sens : le compte prévient l'outil
+
+Quand la session du compte se termine (déconnexion, appareil déconnecté depuis la page du compte, action de
+l'admin), le compte peut prévenir l'outil tout de suite, de serveur à serveur (OpenID Connect Back-Channel
+Logout). Pour ça :
+
+1. côté outil, une route `POST /api/auth/compte/backchannel-logout` :
+   `const ended = await readLogoutToken(await req.text())`, puis fermer les sessions de l'outil ouvertes avec
+   `person.sessionId === ended.sessionId`, et répondre 200 (400 si `readLogoutToken` refuse) ;
+2. côté compte, `<OUTIL>_BACKCHANNEL_LOGOUT=1`.
+
+`readLogoutToken` vérifie tout : signature par une clé du compte, émetteur, destinataire, âge, type de jeton,
+et qu'il ne sert qu'une fois. `exemples/outil-demo.ts` montre la route complète.
+
 ## Jetons de renouvellement
 
 Un outil qui demande `offline_access` reçoit un jeton de renouvellement. Il ne vit pas plus longtemps que la
@@ -94,6 +108,12 @@ session du compte d'où il vient : il cesse de marcher quand la personne se déc
 ou du compte), quand cet appareil est déconnecté depuis la page du compte, et pour tous les appareils après un
 nouveau mot de passe ou une action de l'admin sur le compte (mot de passe provisoire, appareils déconnectés,
 rôle changé, compte bloqué ou supprimé). L'outil renvoie alors la personne vers la page de connexion.
+
+Un jeton d'accès (et le jeton d'identité) vit 10 minutes. Chaque renouvellement donne un nouveau jeton de
+renouvellement et révoque l'ancien : l'outil doit toujours garder le dernier reçu. Un jeton de renouvellement
+présenté une deuxième fois veut dire qu'une copie circule : le compte refuse, révoque tous les jetons de cet outil
+pour cette personne et l'inscrit au journal (`outil.jeton-rejoue`). L'outil peut aussi rendre ses jetons à la
+déconnexion (`/oauth2/revoke`, RFC 7009) ; un jeton déjà mort y répond 200 comme les autres.
 
 ## Apps Mac et iOS
 
