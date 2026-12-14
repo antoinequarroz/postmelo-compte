@@ -38,7 +38,8 @@ http
     }
     try {
       if (url.pathname === START_PATH) {
-        const start = await startSignIn();
+        // ?deux=1: two factors required (a vault would); ?recent=1: a sign-in made now (before a sensitive action).
+        const start = await startSignIn({ twoFactors: url.searchParams.has("deux"), ...(url.searchParams.has("recent") ? { maxAge: 0 } : {}) });
         res.writeHead(302, { Location: start.url, "Set-Cookie": `${PENDING_COOKIE}=${start.cookie}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${PENDING_MAX_AGE}` });
         return res.end();
       }
@@ -61,7 +62,7 @@ http
       res.end(
         page(
           me
-            ? `<h1>Bonjour ${escape(me.name)}</h1><p id="identite">${escape(me.email)} · ${me.role} · double authentification : ${me.twoFactor ? "oui" : "non"}</p><p><a href="/logout">Quitter l'outil</a> · <a href="/logout?partout">Se déconnecter partout</a></p>`
+            ? `<h1>Bonjour ${escape(me.name)}</h1><p id="identite">${escape(me.email)} · ${me.role} · double authentification : ${me.twoFactor ? "oui" : "non"}</p><p id="preuve">preuve ${me.level} · ${escape(me.amr.join(" ") || "inconnue")}</p><p><a href="${START_PATH}?deux=1">Ouvrir le coffre (deux preuves)</a> · <a href="${START_PATH}?recent=1">Confirmer que c'est moi</a></p><p><a href="/logout">Quitter l'outil</a> · <a href="/logout?partout">Se déconnecter partout</a></p>`
             : `<h1>Outil de démonstration</h1><p><a href="${START_PATH}">Se connecter avec mon compte</a></p>`,
         ),
       );
