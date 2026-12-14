@@ -102,10 +102,16 @@ describe("sensitive admin actions need a recent proof of presence", () => {
 });
 
 describe("the rules themselves", () => {
-  const at = (minutesAgo: number) => ({ session: { token: "t-" + minutesAgo, createdAt: new Date(Date.now() - minutesAgo * 60_000) }, user: { id: "u", email: "u@x.ch" } });
-  test("admin sessions last 12 hours, proofs of presence 10 minutes", () => {
-    expect(S.adminSessionFresh(at(11 * 60))).toBe(true);
-    expect(S.adminSessionFresh(at(12 * 60 + 1))).toBe(false);
+  const at = (minutesAgo: number, id?: string) => ({ session: { id, token: "t-" + minutesAgo, createdAt: new Date(Date.now() - minutesAgo * 60_000) }, user: { id: "u", email: "u@x.ch" } });
+  test("admin sessions last 12 hours and need two factors, proofs of presence 10 minutes", async () => {
+    const P = await import("@/server/proof");
+    // recordProof drops the proofs of sessions that do not exist: these two are written last, by hand.
+    P.recordProof("x", []);
+    raw().prepare("insert into session_proof (session_id, amr, at) values ('deux', ?, 0), ('un', ?, 0)").run(JSON.stringify(P.AMR.passwordAndCode), JSON.stringify(P.AMR.password));
+    expect(S.adminSessionFresh(at(11 * 60, "deux"))).toBe(true);
+    expect(S.adminSessionFresh(at(12 * 60 + 1, "deux"))).toBe(false);
+    expect(S.adminSessionFresh(at(1, "un"))).toBe(false);
+    expect(S.adminSessionFresh(at(1))).toBe(false);
     expect(S.recentlyConfirmed(at(9))).toBe(true);
     expect(S.recentlyConfirmed(at(11))).toBe(false);
   });

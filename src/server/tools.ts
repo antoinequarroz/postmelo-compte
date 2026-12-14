@@ -12,6 +12,9 @@ import { SUITE } from "@/lib/suite-tools";
  * With <NOM>_BACKCHANNEL_LOGOUT=1, the tool is also told when a person's account session ends (sign-out,
  * another device signed out, an admin action): the account POSTs a signed logout token to
  * <its URL>/api/auth/compte/backchannel-logout (OpenID Connect Back-Channel Logout 1.0).
+ *
+ * With <NOM>_TWO_FACTOR=1, the tool opens only to a session proved with two factors (password and
+ * code, or a passkey): a weaker session signs in again first (COMPTE-26, see proof.ts).
  */
 export { SUITE };
 
@@ -19,7 +22,7 @@ export const CALLBACK_PATH = "/api/auth/compte/callback";
 export const BACKCHANNEL_PATH = "/api/auth/compte/backchannel-logout";
 export const MIN_SECRET = 32;
 
-export type Tool = { id: string; name: string; description: string; url: string; secret: string; redirectUri: string; backchannelLogoutUri: string | null };
+export type Tool = { id: string; name: string; description: string; url: string; secret: string; redirectUri: string; backchannelLogoutUri: string | null; twoFactor: boolean };
 
 export function tools(): Tool[] {
   const list: Tool[] = [];
@@ -30,7 +33,8 @@ export function tools(): Tool[] {
     if (!url || !secret) continue;
     if (secret.length < MIN_SECRET) throw new Error(`${key}_CLIENT_SECRET doit faire au moins ${MIN_SECRET} caractères.`);
     const backchannel = (process.env[`${key}_BACKCHANNEL_LOGOUT`] ?? "").trim() === "1";
-    list.push({ ...t, url, secret, redirectUri: url + CALLBACK_PATH, backchannelLogoutUri: backchannel ? url + BACKCHANNEL_PATH : null });
+    const twoFactor = (process.env[`${key}_TWO_FACTOR`] ?? "").trim() === "1";
+    list.push({ ...t, url, secret, redirectUri: url + CALLBACK_PATH, backchannelLogoutUri: backchannel ? url + BACKCHANNEL_PATH : null, twoFactor });
   }
   return list;
 }

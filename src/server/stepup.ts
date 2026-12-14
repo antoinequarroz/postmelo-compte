@@ -3,12 +3,14 @@ import crypto from "node:crypto";
 import { symmetricDecrypt } from "better-auth/crypto";
 import { audit } from "./audit";
 import { db } from "./db";
+import { proofOf } from "./proof";
 
 /**
  * Shorter, stronger admin sessions.
  *
- * - The admin opens only with a session signed in less than ADMIN_SESSION_HOURS ago: a stolen
- *   cookie stops working for the admin long before the 30 days of a member's session.
+ * - The admin opens only with a session signed in less than ADMIN_SESSION_HOURS ago, with two
+ *   factors (proof.ts): a stolen cookie stops working for the admin long before the 30 days of a
+ *   member's session, and a session opened before the second factor was switched on never opens it.
  * - Sensitive actions (export, deletion, roles, passwords, tool access) also need a proof of
  *   presence from the last STEP_UP_MINUTES: a sign-in that recent, or the 6-digit code of the
  *   authenticator app typed again (confirmWithCode).
@@ -22,7 +24,7 @@ export const REAUTH_MESSAGE = "Confirme avec ton code de double authentification
 const MAX_TRIES = 5;
 const TRY_WINDOW_MS = 5 * 60 * 1000;
 
-export type SessionLike = { session: { token: string; createdAt: Date | string }; user: { id: string; email: string } };
+export type SessionLike = { session: { id?: string; token: string; createdAt: Date | string }; user: { id: string; email: string } };
 
 let ready = false;
 function conn() {
@@ -44,8 +46,8 @@ function conn() {
 const hash = (token: string) => crypto.createHash("sha256").update(token).digest("hex");
 const ms = (d: Date | string) => (d instanceof Date ? d.getTime() : Date.parse(d));
 
-/** Signed in recently enough to use the admin at all. */
-export const adminSessionFresh = (s: SessionLike, now = Date.now()) => now - ms(s.session.createdAt) < ADMIN_SESSION_HOURS * 3600_000;
+/** Signed in recently enough, and with two factors, to use the admin at all. */
+export const adminSessionFresh = (s: SessionLike, now = Date.now()) => now - ms(s.session.createdAt) < ADMIN_SESSION_HOURS * 3600_000 && proofOf(s.session.id).level >= 2;
 
 /** Proved presence in the last minutes: a fresh sign-in or the code typed again. */
 export function recentlyConfirmed(s: SessionLike, now = Date.now()) {

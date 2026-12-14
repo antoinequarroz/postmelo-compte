@@ -54,7 +54,7 @@ type Session = NonNullable<Awaited<ReturnType<typeof currentSession>>>;
 /** One line in the journal for a signed-in person the admin refused, with the reason. */
 async function refused(session: Session) {
   const h = await headers();
-  const detail = isTrustedAdmin(session.user) ? { session: "plus de 12 h" } : { role: session.user.role ?? "user", twoFactor: session.user.twoFactorEnabled === true };
+  const detail = isTrustedAdmin(session.user) ? { session: "plus de 12 h ou sans double authentification" } : { role: session.user.role ?? "user", twoFactor: session.user.twoFactorEnabled === true };
   audit({ action: "admin.refus", ok: false, actorId: session.user.id, actorEmail: session.user.email, target: h.get("x-pathname"), detail, headers: h });
 }
 

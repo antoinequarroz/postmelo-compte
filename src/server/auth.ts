@@ -6,18 +6,19 @@ import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { getMigrations } from "better-auth/db/migration";
 import { nextCookies } from "better-auth/next-js";
-import { admin, jwt, twoFactor, type JwtOptions } from "better-auth/plugins";
+import { admin, jwt, signJWT, twoFactor, type JwtOptions } from "better-auth/plugins";
 import { APP_NAME } from "@/lib/brand";
 import { MAX_PASSWORD, MIN_PASSWORD } from "@/lib/utils";
 import { db, dataDir, forgetPerson, isTrustedAdmin, mayOpenTool } from "./db";
 import { password } from "./password";
+import { ACR_SUPPORTED, acrOf, AMR, askedLevel, canReach, type Level, moveEssentialAcr, proofOf, recordProof } from "./proof";
 import { audit } from "./audit";
 import { clientIp, limitKey } from "./ip";
 import { clearLoginFailures, LOCKED_MESSAGE, reserveTry, settleTry } from "./limits";
 import { authSecret } from "./secret";
 import { adminSessionFresh, REAUTH_MESSAGE, REAUTH_REQUIRED, recentlyConfirmed } from "./stepup";
 import { GRACE, ROTATION, signingKeysAdapter } from "./signing-keys";
-import { tool, tools } from "./tools";
+import { tool, tools, type Tool } from "./tools";
 import { dropOrphanToolTokens, dropToolTokens, ENDS_TOOL_TOKENS } from "./tool-tokens";
 
 /** The public address of this service: the "issuer" every tool trusts. */
@@ -30,7 +31,7 @@ const sha256 = (value: string) => crypto.createHash("sha256").update(value).dige
 const isLocal = (url: URL) => url.hostname === "localhost" || url.hostname === "127.0.0.1";
 
 export const ADMIN_NEEDS_2FA = "Active la double authentification pour utiliser l'admin.";
-export const ADMIN_SESSION_EXPIRED = "Ta session admin a plus de 12 heures : reconnecte-toi pour continuer.";
+export const ADMIN_SESSION_EXPIRED = "Reconnecte-toi avec ta double authentification pour continuer : ta session a plus de 12 heures, ou a été ouverte sans elle.";
 
 /** Admin routes that change who can do what: they also need the code typed in the last minutes. */
 const SENSITIVE_ADMIN_PATHS = new Set(["/admin/create-user", "/admin/update-user", "/admin/set-role", "/admin/remove-user", "/admin/set-user-password", "/admin/impersonate-user", "/admin/ban-user"]);
@@ -70,7 +71,111 @@ function noteRefreshTokenReplay(body: Record<string, unknown> | undefined, heade
   audit({ action: "outil.jeton-rejoue", ok: false, actorId: row.userId, actorEmail: person?.email, target: row.clientId, detail: { suite: "tous les jetons de l'outil pour ce compte sont révoqués" }, headers });
 }
 
-const refusal = (toolId: string) => `${baseUrl()}/refus?outil=${toolId}`;
+const refusal = (toolId: string, reason?: "niveau") => `${baseUrl()}/refus?outil=${toolId}${reason ? `&raison=${reason}` : ""}`;
+
+/** The level a tool always requires (<NOM>_TWO_FACTOR=1), whatever it asks. */
+const toolLevel = (t: Tool | null): Level => (t?.twoFactor ? 2 : 0);
+
+type AuthorizeQuery = Record<string, unknown> & { client_id?: unknown; redirect_uri?: unknown; state?: unknown; prompt?: unknown; acr_values?: unknown; claims?: unknown };
+
+/** An error sent back to the tool (only to its own registered return address), with the issuer (RFC 9207). */
+function errorToTool(t: Tool, query: AuthorizeQuery, error: string, description: string) {
+  if (query.redirect_uri !== t.redirectUri) return refusal(t.id, "niveau");
+  const url = new URL(t.redirectUri);
+  url.searchParams.set("error", error);
+  url.searchParams.set("error_description", description);
+  if (typeof query.state === "string") url.searchParams.set("state", query.state);
+  url.searchParams.set("iss", issuer());
+  return url.href;
+}
+
+/**
+ * The level of proof a sign-in needs (COMPTE-26): the tool's own rule (<NOM>_TWO_FACTOR=1), or what the
+ * request asks (acr_values, or an essential "acr" claim, moved to acr_values: see proof.ts).
+ * A session below it signs in again, unless the request forbids any page (prompt=none: the tool
+ * gets "login_required"), the person just signed in, or cannot reach the level (no code, no passkey):
+ * then the refusal page says what to do. Runs again when the sign-in resumes.
+ */
+async function levelGate(ctx: HookCtx, asked: Tool, session: { session: { id: string }; user: { id: string; email: string; twoFactorEnabled?: boolean | null } } | null) {
+  const query = (ctx.query ?? {}) as AuthorizeQuery;
+  const moved = moveEssentialAcr(query);
+  const q = moved ?? query;
+  const need = Math.max(toolLevel(asked), askedLevel(q)) as Level;
+  if (session && proofOf(session.session.id).level < need) {
+    const prompt = typeof q.prompt === "string" ? q.prompt.split(" ").filter(Boolean) : [];
+    if (prompt.includes("none")) throw ctx.redirect(errorToTool(asked, q, "login_required", "a stronger sign-in is required"));
+    const resumed = typeof (ctx.body as { oauth_query?: unknown } | undefined)?.oauth_query === "string";
+    if (resumed || !canReach(session.user, need)) {
+      audit({ action: "outil.niveau_insuffisant", ok: false, actorId: session.user.id, actorEmail: session.user.email, target: asked.id, detail: { demande: acrOf(need), obtenu: acrOf(proofOf(session.session.id).level) }, headers: ctx.headers });
+      throw ctx.redirect(refusal(asked.id, "niveau"));
+    }
+    return { context: { query: { ...q, prompt: [...new Set([...prompt, "login"])].join(" ") } } };
+  }
+  if (moved) return { context: { query: moved } };
+}
+
+/** The routes that open a session, and how the person proved who they are there (see proof.ts). */
+function noteProof(ctx: HookCtx) {
+  const returned = ctx.context.returned;
+  const created = ctx.context.newSession;
+  if (!created || errorOf(returned) || returned instanceof APIError) return;
+  // A password that now waits for the code: no session yet.
+  if (returned && typeof returned === "object" && "twoFactorRedirect" in returned) return;
+  const id = created.session.id;
+  switch (ctx.path) {
+    case "/sign-in/email":
+      // With a second factor on, Better Auth asks no code only on a device trusted after a code typed there.
+      return recordProof(id, created.user.twoFactorEnabled === true ? AMR.trustedDevice : AMR.password);
+    case "/two-factor/verify-totp":
+    case "/two-factor/verify-backup-code":
+      return recordProof(id, AMR.passwordAndCode);
+    case "/passkey/verify-authentication": {
+      const credential = (ctx.body as { response?: { id?: unknown } } | undefined)?.response?.id;
+      const row = typeof credential === "string" ? (db().prepare('select "backedUp" from "passkey" where "credentialID" = ?').get(credential) as { backedUp: number | null } | undefined) : undefined;
+      return recordProof(id, AMR.passkey(!!row?.backedUp));
+    }
+    default: {
+      // A session renewed for the same person (a new password, for instance) keeps the proof of the one it replaces.
+      // A session for someone else (an admin acting as a member) proves nothing about that person.
+      const before = ctx.context.session;
+      if (before && before.user.id === created.user.id && before.session.id !== id) {
+        const { amr } = proofOf(before.session.id);
+        if (amr.length) recordProof(id, amr);
+      }
+    }
+  }
+}
+
+/** Reads the JSON payload and header of a token this service just signed. */
+const jwtPart = (token: string, i: 0 | 1) => JSON.parse(Buffer.from(token.split(".")[i], "base64url").toString("utf8")) as Record<string, unknown>;
+
+/**
+ * The provider writes acr "0" and no amr in every ID token, and lets nobody else set them: the token is
+ * signed again, with the same key, with how its session was proved (OpenID Connect Core §2).
+ */
+async function addProofToIdToken(ctx: HookCtx) {
+  const returned = ctx.context.returned as { id_token?: unknown } | null | undefined;
+  if (!returned || typeof returned !== "object" || errorOf(returned) || typeof returned.id_token !== "string") return;
+  const header = jwtPart(returned.id_token, 0);
+  const payload = jwtPart(returned.id_token, 1);
+  const { amr, level } = proofOf(typeof payload.sid === "string" ? payload.sid : null);
+  const { amr: _amr, ...rest } = payload;
+  returned.id_token = await signJWT(ctx, {
+    options: jwtOptions,
+    payload: { ...rest, acr: acrOf(level), ...(amr.length ? { amr } : {}) },
+    signingKeyId: typeof header.kid === "string" ? header.kid : undefined,
+  });
+}
+
+/** A tool that requires two factors does not renew the tokens of a weaker session (for instance, one from before the rule). */
+function refuseWeakRefresh(body: Record<string, unknown> | undefined) {
+  if (body?.grant_type !== "refresh_token" || typeof body.refresh_token !== "string") return;
+  const stored = crypto.createHash("sha256").update(body.refresh_token).digest("base64url");
+  const row = db().prepare(`select "clientId", "sessionId" from "oauthRefreshToken" where "token" = ?`).get(stored) as { clientId: string; sessionId: string | null } | undefined;
+  if (!row) return;
+  if (proofOf(row.sessionId).level < toolLevel(tool(row.clientId)))
+    throw new APIError("BAD_REQUEST", { error: "invalid_grant", error_description: "this tool requires a sign-in with two factors" });
+}
 
 /** What each route of Better Auth means in the audit log (routes not listed are not logged). */
 const AUTH_EVENTS: Record<string, string> = {
@@ -201,9 +306,26 @@ const LIFTS_LOCKS = new Set(["/passkey/verify-authentication", "/admin/set-user-
 /** The role the tools know: "admin" or "member", as in Lamio. */
 const suiteRole = (user: Record<string, unknown>) => (user.role === "admin" ? "admin" : "member");
 
+/**
+ * The provider announces the single level "0" in its discovery document, whatever it is told: the
+ * document is corrected on its way out with the levels this service gives (proof.ts).
+ */
+function announceLevels<A extends { handler: (req: Request) => Promise<Response> }>(auth: A): A {
+  const handler = auth.handler;
+  auth.handler = async (req: Request) => {
+    const res = await handler(req);
+    if (!res.ok || !new URL(req.url).pathname.endsWith("/.well-known/openid-configuration")) return res;
+    const doc = (await res.json()) as Record<string, unknown>;
+    const headers = new Headers(res.headers);
+    headers.delete("content-length");
+    return new Response(JSON.stringify({ ...doc, acr_values_supported: ACR_SUPPORTED }), { status: res.status, headers });
+  };
+  return auth;
+}
+
 function build() {
   const secure = baseUrl().startsWith("https://");
-  return betterAuth({
+  return announceLevels(betterAuth({
     appName: APP_NAME,
     baseURL: baseUrl(),
     secret: authSecret(),
@@ -260,6 +382,7 @@ function build() {
         // person can be told (COMPTE-11).
         if (ctx.path === "/oauth2/token") {
           noteRefreshTokenReplay(ctx.body as Record<string, unknown> | undefined, ctx.headers);
+          refuseWeakRefresh(ctx.body as Record<string, unknown> | undefined);
           return;
         }
         // The admin plugin's routes (people, roles, sessions of others) need an admin protected by a second factor.
@@ -270,7 +393,7 @@ function build() {
             throw new APIError("FORBIDDEN", { message: ADMIN_NEEDS_2FA });
           }
           if (!adminSessionFresh(session)) {
-            audit({ action: "admin.refus", ok: false, actorId: session.user.id, actorEmail: session.user.email, target: ctx.path, detail: { session: "plus de 12 h" }, headers: ctx.headers });
+            audit({ action: "admin.refus", ok: false, actorId: session.user.id, actorEmail: session.user.email, target: ctx.path, detail: { session: "plus de 12 h ou sans double authentification" }, headers: ctx.headers });
             throw new APIError("FORBIDDEN", { message: ADMIN_SESSION_EXPIRED, code: "ADMIN_SESSION_EXPIRED" });
           }
           if (SENSITIVE_ADMIN_PATHS.has(ctx.path) && !recentlyConfirmed(session)) throw new APIError("FORBIDDEN", { message: REAUTH_MESSAGE, code: REAUTH_REQUIRED });
@@ -281,6 +404,7 @@ function build() {
         if (!asked) return;
         const session = await getSessionFromCtx(ctx);
         if (session && !mayOpenTool(asked.id, session.user)) throw ctx.redirect(refusal(asked.id));
+        return levelGate(ctx, asked, session);
       }),
       // Same answer when the request resumes right after signing in (password, code or passkey).
       after: createAuthMiddleware(async (ctx) => {
@@ -295,7 +419,11 @@ function build() {
     plugins: [
       admin(),
       twoFactor({ issuer: APP_NAME }),
-      passkey({ rpName: APP_NAME }),
+      // The device checks the person (fingerprint, face or PIN) every time: a passkey is then two factors.
+      passkey({ rpName: APP_NAME, authenticatorSelection: { userVerification: "required" } }),
+      // After the second factor (it may turn a password sign-in into "code demandé") and before the
+      // provider resumes a tool's sign-in: how each new session was proved (proof.ts).
+      { id: "session-proof", hooks: { after: [{ matcher: (ctx) => !!ctx.context.newSession, handler: createAuthMiddleware(async (ctx) => noteProof(ctx)) }] } },
       jwt(jwtOptions),
       oauthProvider({
         loginPage: "/connexion",
@@ -322,7 +450,7 @@ function build() {
         advertisedMetadata: {
           // Every tool sends its secret in the Authorization header (see prepare() below).
           token_endpoint_auth_methods_supported: ["client_secret_basic"],
-          claims_supported: ["sub", "iss", "aud", "exp", "iat", "sid", "scope", "azp", "auth_time", "name", "email", "email_verified", "role", "two_factor"],
+          claims_supported: ["sub", "iss", "aud", "exp", "iat", "sid", "scope", "azp", "auth_time", "acr", "amr", "name", "email", "email_verified", "role", "two_factor"],
         },
         customIdTokenClaims: ({ user, metadata }) => {
           const asked = typeof metadata?.tool === "string" ? metadata.tool : null;
@@ -347,6 +475,7 @@ function build() {
             { matcher: (ctx) => !!ctx.path && LIFTS_LOCKS.has(ctx.path), handler: createAuthMiddleware(async (ctx) => liftLocks(ctx)) },
             { matcher: (ctx) => !!ctx.path && ctx.path in AUTH_EVENTS, handler: createAuthMiddleware(async (ctx) => auditAuthEvent(ctx)) },
             { matcher: (ctx) => !!ctx.path && ctx.path in ENDS_TOOL_TOKENS, handler: createAuthMiddleware(async (ctx) => endToolTokens(ctx)) },
+            { matcher: (ctx) => ctx.path === "/oauth2/token", handler: createAuthMiddleware(async (ctx) => addProofToIdToken(ctx)) },
             // RFC 7009 §2.2: revoking a token that is unknown, already revoked or already expired is a success
             // (the provider answers 400). The tool must not learn which tokens exist, and its sign-out goes on.
             {
@@ -366,7 +495,7 @@ function build() {
       // Last, so that server actions and pages can set cookies.
       nextCookies(),
     ],
-  });
+  }));
 }
 
 export type Auth = ReturnType<typeof build>;
