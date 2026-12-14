@@ -123,6 +123,9 @@ OpenID Connect comme AppAuth. Il faudra alors déclarer un client « public » (
 ## Adresses standard
 
 Tout est annoncé à `COMPTE_URL/api/auth/.well-known/openid-configuration`. L'émetteur (`iss`) est `COMPTE_URL/api/auth`.
+Les clés de signature changent tous les 90 jours, la suivante étant publiée une semaine avant : un outil qui
+relit `/jwks` quand il voit une clé inconnue (openid-client et `clients/compte.ts` le font) n'a rien à prévoir.
+Voir [CLES-DE-SIGNATURE.md](CLES-DE-SIGNATURE.md).
 
 ## Règles du protocole (OAuth 2.1)
 

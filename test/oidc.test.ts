@@ -413,3 +413,85 @@ describe("Short tokens, used once, and the tools told when a session ends (COMPT
     await expect(readLogoutToken("logout_token=n-importe-quoi", toolSettings())).rejects.toThrow();
   });
 });
+
+describe("Signing keys: encrypted, rotated every 90 days, the next one published a week ahead (COMPTE-25)", () => {
+  type KeyRow = { id: string; createdAt: string; expiresAt: string | null; privateKey: string };
+  const DAY = 24 * 3600 * 1000;
+  const keys = async () => (await import("@/server/db")).db().prepare(`select "id", "createdAt", "expiresAt", "privateKey" from "jwks" order by "createdAt"`).all() as KeyRow[];
+  const setDates = async (id: string, createdAt: number, expiresAt: number | null) =>
+    (await import("@/server/db")).db().prepare(`update "jwks" set "createdAt" = ?, "expiresAt" = ? where "id" = ?`).run(new Date(createdAt).toISOString(), expiresAt === null ? null : new Date(expiresAt).toISOString(), id);
+  const published = async () => ((await (await auth.handler(new Request(`${ISSUER_ORIGIN}/api/auth/jwks`))).json()) as { keys: { kid: string }[] }).keys.map((k) => k.kid);
+  const signedWith = async () => {
+    const { body, verifier, state, nonce } = await signIn("ada@exemple.ch");
+    const tokens = await oidc.authorizationCodeGrant(config, new URL(body.url!), { pkceCodeVerifier: verifier, expectedState: state, expectedNonce: nonce });
+    return (JSON.parse(Buffer.from(tokens.id_token!.split(".")[0]!, "base64url").toString()) as { kid: string }).kid;
+  };
+
+  test("the private keys are encrypted at rest", async () => {
+    await published();
+    for (const key of await keys()) {
+      expect(key.privateKey).not.toContain('"d"');
+      expect(key.privateKey).not.toContain("OKP");
+    }
+  });
+
+  test("a key from before rotation gets an end date, a week away at least", async () => {
+    const [first] = await keys();
+    await setDates(first!.id, Date.now() - 400 * DAY, null);
+    await published();
+    const [after, successor] = await keys();
+    expect(after!.expiresAt).toBeTruthy();
+    expect(new Date(after!.expiresAt!).getTime()).toBeGreaterThanOrEqual(Date.now() + 7 * DAY - 60_000);
+    // A week away: its successor is published right away, to start when it ends.
+    expect(successor!.createdAt).toBe(after!.expiresAt);
+  });
+
+  test("a week before the end, the next key is published, but the current one still signs", async () => {
+    // Start again from one key, far from its end.
+    const [current, ...others] = await keys();
+    const { db } = await import("@/server/db");
+    for (const other of others) db().prepare(`delete from "jwks" where "id" = ?`).run(other.id);
+    await setDates(current!.id, Date.now() - 10 * DAY, Date.now() + 80 * DAY);
+    await published();
+    expect(await keys()).toHaveLength(1);
+
+    const end = Date.now() + 3 * DAY;
+    await setDates(current!.id, Date.now() - 87 * DAY, end);
+    const kids = await published();
+    const all = await keys();
+    expect(all).toHaveLength(2);
+    const next = all.find((k) => k.id !== current!.id)!;
+    expect(kids).toEqual(expect.arrayContaining([current!.id, next.id]));
+    expect(new Date(next.createdAt).getTime()).toBe(end);
+    expect(new Date(next.expiresAt!).getTime()).toBe(end + 90 * DAY);
+    expect(await signedWith()).toBe(current!.id);
+    // Asking again does not make a third key.
+    await published();
+    expect(await keys()).toHaveLength(2);
+  });
+
+  test("at its date the next key signs; the old one stays published a day, then goes", async () => {
+    const [old, next] = await keys();
+    const switchAt = Date.now() - 3600_000;
+    await setDates(old!.id, Date.now() - 90 * DAY, switchAt);
+    await setDates(next!.id, switchAt, switchAt + 90 * DAY);
+    expect(await signedWith()).toBe(next!.id);
+    expect(await published()).toEqual(expect.arrayContaining([old!.id, next!.id]));
+
+    await setDates(old!.id, Date.now() - 92 * DAY, Date.now() - 2 * DAY);
+    expect(await published()).toEqual([next!.id]);
+    expect((await keys()).map((k) => k.id)).toEqual([next!.id]);
+  });
+
+  test("the emergency script ends every key: a new one is made, published and used at once", async () => {
+    const { endSigningKeys } = await import("../scripts/cle-de-signature-urgence.mjs");
+    const { dataDir } = await import("@/server/db");
+    const before = (await keys()).map((k) => k.id);
+    const ended = endSigningKeys(`${dataDir()}/compte.db`) as string[];
+    expect(ended.sort()).toEqual(before.sort());
+    const kids = await published();
+    expect(kids).toHaveLength(1);
+    expect(before).not.toContain(kids[0]);
+    expect(await signedWith()).toBe(kids[0]);
+  });
+});

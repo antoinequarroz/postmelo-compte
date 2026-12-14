@@ -6,7 +6,7 @@ import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { getMigrations } from "better-auth/db/migration";
 import { nextCookies } from "better-auth/next-js";
-import { admin, jwt, twoFactor } from "better-auth/plugins";
+import { admin, jwt, twoFactor, type JwtOptions } from "better-auth/plugins";
 import { APP_NAME } from "@/lib/brand";
 import { MAX_PASSWORD, MIN_PASSWORD } from "@/lib/utils";
 import { db, dataDir, forgetPerson, isTrustedAdmin, mayOpenTool } from "./db";
@@ -16,6 +16,7 @@ import { clientIp, limitKey } from "./ip";
 import { clearLoginFailures, LOCKED_MESSAGE, reserveTry, settleTry } from "./limits";
 import { authSecret } from "./secret";
 import { adminSessionFresh, REAUTH_MESSAGE, REAUTH_REQUIRED, recentlyConfirmed } from "./stepup";
+import { GRACE, ROTATION, signingKeysAdapter } from "./signing-keys";
 import { tool, tools } from "./tools";
 import { dropOrphanToolTokens, dropToolTokens, ENDS_TOOL_TOKENS } from "./tool-tokens";
 
@@ -43,6 +44,13 @@ function errorOf(returned: unknown): { statusCode: number; body?: unknown } | nu
   const statusCode = Number((returned as { statusCode: unknown }).statusCode);
   return statusCode >= 400 ? { statusCode, body: (returned as { body?: unknown }).body } : null;
 }
+
+/** The signing keys: encrypted at rest, rotated every 90 days, the next one published a week ahead (signing-keys.ts). */
+const jwtOptions: JwtOptions = {
+  disableSettingJwtHeader: true,
+  jwks: { rotationInterval: ROTATION, gracePeriod: GRACE },
+  adapter: signingKeysAdapter(() => jwtOptions),
+};
 
 /** Lifetime of a tool's access token and ID token. */
 export const ACCESS_TOKEN_SECONDS = 600;
@@ -288,7 +296,7 @@ function build() {
       admin(),
       twoFactor({ issuer: APP_NAME }),
       passkey({ rpName: APP_NAME }),
-      jwt({ disableSettingJwtHeader: true }),
+      jwt(jwtOptions),
       oauthProvider({
         loginPage: "/connexion",
         consentPage: "/autoriser",
