@@ -1,4 +1,5 @@
 import { askedLevel } from "@/server/proof";
+import { signupOpen } from "@/server/signup-open";
 import { tool } from "@/server/tools";
 import LoginForm from "./login-form";
 
@@ -22,5 +23,5 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
     if (twoFactors) notice = `${asked.name} demande une connexion renforcée : ton mot de passe et le code de ton application, ou une clé d'accès.`;
     else if (again) notice = `${asked.name} te demande de confirmer que c'est bien toi.`;
   }
-  return <LoginForm notice={notice} />;
+  return <LoginForm notice={notice} signup={signupOpen()} />;
 }

@@ -34,7 +34,8 @@ Le nom affiché est défini à un seul endroit, `src/lib/brand.ts`.
   (code d'autorisation + PKCE, jetons signés, déconnexion). Voir [docs/BRANCHER-UN-OUTIL.md](docs/BRANCHER-UN-OUTIL.md).
 - **Reprise des comptes de Lamio**, avec les mêmes identifiants et les mêmes mots de passe.
 
-Le premier compte créé est l'administrateur, qui ajoute les autres. Les clients, eux, s'inscrivent en choisissant une formule sur `/tarifs`.
+Le premier compte créé est l'administrateur, qui ajoute les autres. Les clients, eux, s'inscrivent en choisissant une formule sur `/tarifs` :
+sur invitation par défaut, ou seuls avec un lien reçu par mail quand l'inscription libre est ouverte (`INSCRIPTION_OUVERTE=1` et un compte SMTP, voir docs/DEPLOIEMENT.md).
 
 ## Sur quoi ça repose
 

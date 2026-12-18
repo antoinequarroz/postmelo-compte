@@ -46,6 +46,7 @@ export const AUDIT_LABEL: Record<string, string> = {
   "installation.premier_admin": "Premier compte admin créé",
   inscription: "Inscription sur invitation",
   "inscription.refusee": "Inscription refusée (invitation invalide)",
+  "inscription.lien": "Lien d'inscription envoyé (inscription libre)",
   "admin.invitation_creee": "Invitation envoyée",
   "admin.invitation_retiree": "Invitation retirée",
 };
