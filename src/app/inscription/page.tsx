@@ -9,6 +9,7 @@ import { linkOfUser, stripeMode } from "@/server/billing";
 import { crmDb, getPlan, listProducts } from "@/server/crm";
 import { currentSession } from "@/server/http";
 import { findInvite, inviteAlreadyUsed } from "@/server/invites";
+import { signupOpen } from "@/server/signup-open";
 
 export const dynamic = "force-dynamic";
 
@@ -16,7 +17,8 @@ export const metadata: Metadata = { title: `Inscription · ${SUITE_NAME}`, robot
 
 /**
  * Sign-up and payment for the formula picked on /tarifs (?formule=…&app=…&periode=mois|annee).
- * A new account needs an invitation link (?invitation=…); without one, the visitor asks for access.
+ * A new account needs an invitation link (?invitation=…); without one, the visitor asks for access,
+ * or, with open sign-up (signup-open.ts), gets that link by mail at the address they type.
  */
 export default async function SignupPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const params = await searchParams;
@@ -69,7 +71,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
             <Link href="/compte" className="mt-6 inline-flex font-medium text-accent hover:underline">Aller sur mon compte</Link>
           </div>
         ) : !session && !invite ? (
-          <RequestAccess wanted={wanted} product={app?.id ?? null} expired={!!params.invitation} />
+          <RequestAccess wanted={wanted} product={app?.id ?? null} expired={!!params.invitation} open={signupOpen() ? { formule: ok ? plan.id : undefined, app: app?.id, periode: ok ? period : undefined } : null} />
         ) : choice || invite ? (
           <Signup
             me={session ? { name: session.user.name, email: session.user.email } : null}

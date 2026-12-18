@@ -56,15 +56,18 @@ const COLUMNS = "id, email, name, created_by, created_at, expires_at, used_at, u
 export const normalEmail = (email: string) => email.trim().toLowerCase();
 export const validEmail = (email: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && email.length <= 200;
 
-/** Makes a new invitation, and withdraws the open ones for the same address. The token is shown once. */
-export function createInvite(input: { email: string; name?: string; createdBy: string }, now = Date.now()) {
+/**
+ * Makes a new invitation, and withdraws the open ones for the same address. The token is shown once.
+ * `keepOthers`: a link the visitor asked for themselves (open sign-up) leaves an admin's link alone.
+ */
+export function createInvite(input: { email: string; name?: string; createdBy: string; keepOthers?: boolean }, now = Date.now()) {
   const email = normalEmail(input.email);
   if (!validEmail(email)) throw new Error("Cette adresse e-mail n'est pas valide.");
   const token = crypto.randomBytes(32).toString("base64url");
   const id = crypto.randomUUID();
   const c = conn();
   c.transaction(() => {
-    c.prepare("update invitation set revoked_at = ? where email = ? and used_at is null and revoked_at is null").run(now, email);
+    if (!input.keepOthers) c.prepare("update invitation set revoked_at = ? where email = ? and used_at is null and revoked_at is null").run(now, email);
     c.prepare("insert into invitation (id, token_hash, email, name, created_by, created_at, expires_at) values (?, ?, ?, ?, ?, ?, ?)").run(id, hash(token), email, (input.name ?? "").trim().slice(0, 80), input.createdBy, now, now + INVITE_DAYS * DAY);
   })();
   return { id, token, email, expiresAt: now + INVITE_DAYS * DAY };
@@ -110,3 +113,9 @@ export function listOpenInvites(now = Date.now()) {
 }
 
 export const inviteById = (id: string) => conn().prepare(`select ${COLUMNS} from invitation where id = ?`).get(id) as Invite | undefined;
+
+/** How many links were made for this address by `createdBy` since `since` (to cap the mails one address gets). */
+export function invitesSince(email: string, createdBy: string, since: number) {
+  const row = conn().prepare("select count(*) as n from invitation where email = ? and created_by = ? and created_at >= ?").get(normalEmail(email), createdBy, since) as { n: number };
+  return row.n;
+}

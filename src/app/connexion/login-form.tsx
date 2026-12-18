@@ -1,6 +1,7 @@
 "use client";
 
 import { Icon } from "@/components/icons";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Logo } from "@/components/logo";
 import { Button, inputClass } from "@/components/ui";
@@ -10,7 +11,8 @@ import { api, APP_NAME, MIN_PASSWORD } from "@/lib/utils";
 type Step = "loading" | "setup" | "password" | "code" | "backup";
 
 /** The sign-in form. `notice` says why a tool asks again, or asks for more (see page.tsx). */
-export default function LoginForm({ notice }: { notice: string | null }) {
+/** `signup`: open sign-up is on (signup-open.ts), so the page points newcomers to the formulas. */
+export default function LoginForm({ notice, signup = false }: { notice: string | null; signup?: boolean }) {
   const [step, setStep] = useState<Step>("loading");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -149,6 +151,15 @@ export default function LoginForm({ notice }: { notice: string | null }) {
           >
             {step === "code" ? "Utiliser un code de secours" : "Utiliser mon application d'authentification"}
           </button>
+        )}
+
+        {step === "password" && signup && (
+          <p className="mt-4 text-center text-[12.5px] text-ink-3">
+            Pas encore de compte ?{" "}
+            <Link href="/tarifs" className="font-medium text-ink hover:text-accent">
+              Crée-le en choisissant une formule
+            </Link>
+          </p>
         )}
       </form>
     </div>

@@ -108,6 +108,28 @@ Sans Stripe, une inscription démarre l'essai gratuit sans carte. Pour encaisser
 
 Pour passer aux vrais paiements, refais 1 à 4 en mode réel (`sk_live_…` et un nouveau webhook avec son propre secret).
 
+## 3 quater. L'inscription libre
+
+Par défaut, un compte se crée seulement depuis un lien d'invitation fait par un admin. Avec l'inscription libre,
+le visiteur tape son adresse sur `/inscription` (après avoir choisi une formule sur `/tarifs`) et reçoit lui-même
+ce lien par mail. Le lien prouve que l'adresse est la sienne ; la suite (essai, paiement, outils ouverts par la
+licence) est la même. Une adresse reçoit au plus 3 mails par heure, et le formulaire ne dit jamais si une adresse
+a déjà un compte (elle reçoit alors un mail « connecte-toi »).
+
+Dans `~/compte/.env`, puis `cd ~/compte/deploy && docker compose up -d` :
+
+```
+INSCRIPTION_OUVERTE=1
+SMTP_HOST=mail.infomaniak.com
+SMTP_PORT=587
+SMTP_USER=compte@postmelo.ch
+SMTP_PASS=...
+MAIL_FROM=PostMelo <compte@postmelo.ch>
+```
+
+Sans `SMTP_HOST`, l'inscription reste sur invitation même avec `INSCRIPTION_OUVERTE=1`. Pour refermer : retire la
+ligne `INSCRIPTION_OUVERTE` et relance.
+
 ## 4. Reprendre les comptes de Lamio
 
 À faire avant de créer un compte à la main, pour garder les mêmes identifiants que dans Lamio.
